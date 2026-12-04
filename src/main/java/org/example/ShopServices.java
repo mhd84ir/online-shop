@@ -1,6 +1,8 @@
 package org.example;
 
+import org.example.repository.memory.InMemoryCartRepository;
 import org.example.repository.memory.InMemoryCategoryRepository;
+import org.example.repository.memory.InMemoryOrderRepository;
 import org.example.repository.memory.InMemoryProductRepository;
 import org.example.repository.memory.InMemoryRecoveryTokenRepository;
 import org.example.repository.memory.InMemorySessionRepository;
@@ -49,8 +51,9 @@ public record ShopServices(
         InMemoryProductRepository productRepository = new InMemoryProductRepository();
         ProductService products = new ProductService(auth, categories, productRepository);
         InventoryService inventory = new InventoryService(auth, products, productRepository);
-        CartService carts = new CartService(auth, products);
-        OrderService orders = new OrderService(auth, carts);
+        CartService carts = new CartService(auth, products, new InMemoryCartRepository());
+        InMemoryOrderRepository orderRepository = new InMemoryOrderRepository();
+        OrderService orders = new OrderService(auth, carts, orderRepository);
         SimulatedPaymentGateway gateway = new SimulatedPaymentGateway();
         PaymentService payments = new PaymentService(auth, orders, inventory, gateway);
         gateway.setResultListener(payments);
