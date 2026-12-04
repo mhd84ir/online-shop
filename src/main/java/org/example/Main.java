@@ -40,7 +40,7 @@ public final class Main {
                 new ProfileCommands(io, state, services.profile(), addressCommands),
                 new ProductManagementCommands(io, state, services.productAdmin(), services.categories()),
                 new InventoryCommands(io, state, services.inventory()),
-                new OrderManagementCommands(io, state, services.orders()));
+                new OrderManagementCommands(io, state, services.orderAdmin()));
 
         io.println("فروشگاه اینترنتی — حساب‌های نمونه برای آزمایش:");
         io.println("  مدیر:  " + SampleDataLoader.MANAGER_LOGIN + " / " + SampleDataLoader.MANAGER_PASSWORD);

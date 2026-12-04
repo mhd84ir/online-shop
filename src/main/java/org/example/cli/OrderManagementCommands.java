@@ -4,16 +4,16 @@ import java.util.List;
 import java.util.OptionalInt;
 import org.example.model.Order;
 import org.example.model.OrderStatus;
-import org.example.service.OrderService;
+import org.example.service.OrderAdministration;
 
 /** The manager's order screens: list all orders or filter them by status. */
 public class OrderManagementCommands {
 
     private final ConsoleIO io;
     private final SessionState state;
-    private final OrderService orderService;
+    private final OrderAdministration orderService;
 
-    public OrderManagementCommands(ConsoleIO io, SessionState state, OrderService orderService) {
+    public OrderManagementCommands(ConsoleIO io, SessionState state, OrderAdministration orderService) {
         this.io = io;
         this.state = state;
         this.orderService = orderService;

@@ -18,6 +18,7 @@ import org.example.service.Authenticator;
 import org.example.service.CartService;
 import org.example.service.CategoryService;
 import org.example.service.InventoryManagement;
+import org.example.service.OrderAdministration;
 import org.example.service.OrderService;
 import org.example.service.PasswordRecoveryService;
 import org.example.service.PaymentGateway;
@@ -31,9 +32,12 @@ import org.example.service.ReviewService;
 import org.example.service.SimulatedPaymentGateway;
 import org.example.service.impl.AddressServiceImpl;
 import org.example.service.impl.AuthServiceImpl;
+import org.example.service.impl.CartServiceImpl;
 import org.example.service.impl.CategoryServiceImpl;
 import org.example.service.impl.InventoryServiceImpl;
+import org.example.service.impl.OrderServiceImpl;
 import org.example.service.impl.PasswordRecoveryServiceImpl;
+import org.example.service.impl.PaymentServiceImpl;
 import org.example.service.impl.ProductAdministrationService;
 import org.example.service.impl.ProductCatalogService;
 import org.example.service.impl.ProfileServiceImpl;
@@ -56,6 +60,7 @@ public record ShopServices(
         InventoryManagement inventory,
         CartService carts,
         OrderService orders,
+        OrderAdministration orderAdmin,
         PaymentGateway gateway,
         PaymentService payments,
         PaymentResultHandler paymentResults,
@@ -81,16 +86,17 @@ public record ShopServices(
         ProductAdministration productAdmin =
                 new ProductAdministrationService(auth, categories, catalog, productRepository);
         InventoryServiceImpl inventory = new InventoryServiceImpl(auth, catalog, productRepository);
-        CartService carts = new CartService(auth, catalog, new InMemoryCartRepository());
+        CartServiceImpl carts = new CartServiceImpl(auth, catalog, new InMemoryCartRepository());
         InMemoryOrderRepository orderRepository = new InMemoryOrderRepository();
-        OrderService orders = new OrderService(auth, carts, orderRepository);
+        OrderServiceImpl orders = new OrderServiceImpl(auth, carts, orderRepository);
         InMemoryPaymentRepository paymentRepository = new InMemoryPaymentRepository();
-        PaymentService payments = new PaymentService(auth, orders, inventory, gateway, paymentRepository, orderRepository);
+        PaymentService payments =
+                new PaymentServiceImpl(auth, orders, inventory, gateway, paymentRepository, orderRepository);
         PaymentResultHandler paymentResults = new PaymentResultHandler(paymentRepository, orderRepository, inventory,
                 paymentChecks);
         gateway.setResultListener(paymentResults);
         ReviewService reviews = new ReviewServiceImpl(auth, catalog, orders, productRepository);
         return new ShopServices(accounts, accounts, auth, auth, recovery, profile, addresses, categories, catalog,
-                productAdmin, inventory, carts, orders, gateway, payments, paymentResults, reviews);
+                productAdmin, inventory, carts, orders, orders, gateway, payments, paymentResults, reviews);
     }
 }

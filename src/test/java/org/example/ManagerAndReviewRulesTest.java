@@ -181,12 +181,12 @@ class ManagerAndReviewRulesTest {
         shop.paidOrder(ali, vivobook, 1);
         shop.pendingOrder(ali, shop.productNamed("IdeaPad"), 1);
 
-        assertThrows(AccessDeniedException.class, () -> shop.orders.listAllOrders(ali));
-        assertThrows(AuthenticationRequiredException.class, () -> shop.orders.listAllOrders(null));
-        assertEquals(2, shop.orders.listAllOrders(manager).size());
-        assertEquals(1, shop.orders.filterOrdersByStatus(manager, OrderStatus.PAID).size());
-        assertEquals(1, shop.orders.filterOrdersByStatus(manager, OrderStatus.PENDING_PAYMENT).size());
-        assertThrows(ValidationException.class, () -> shop.orders.filterOrdersByStatus(manager, null));
+        assertThrows(AccessDeniedException.class, () -> shop.orderAdmin.listAllOrders(ali));
+        assertThrows(AuthenticationRequiredException.class, () -> shop.orderAdmin.listAllOrders(null));
+        assertEquals(2, shop.orderAdmin.listAllOrders(manager).size());
+        assertEquals(1, shop.orderAdmin.filterOrdersByStatus(manager, OrderStatus.PAID).size());
+        assertEquals(1, shop.orderAdmin.filterOrdersByStatus(manager, OrderStatus.PENDING_PAYMENT).size());
+        assertThrows(ValidationException.class, () -> shop.orderAdmin.filterOrdersByStatus(manager, null));
     }
 
     @Test

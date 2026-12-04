@@ -9,8 +9,8 @@ import org.example.model.UserSession;
 import org.example.model.exception.BusinessRuleViolationException;
 import org.example.repository.ProductRepository;
 import org.example.service.AccessGuard;
-import org.example.service.OrderService;
 import org.example.service.ProductLookup;
+import org.example.service.PurchaseHistory;
 import org.example.service.ReviewService;
 
 /** Customers review products they bought; anyone can read the reviews. */
@@ -18,14 +18,14 @@ public class ReviewServiceImpl implements ReviewService {
 
     private final AccessGuard accessGuard;
     private final ProductLookup productLookup;
-    private final OrderService orderService;
+    private final PurchaseHistory purchases;
     private final ProductRepository products;
 
-    public ReviewServiceImpl(AccessGuard accessGuard, ProductLookup productLookup, OrderService orderService,
+    public ReviewServiceImpl(AccessGuard accessGuard, ProductLookup productLookup, PurchaseHistory purchases,
                          ProductRepository products) {
         this.accessGuard = accessGuard;
         this.productLookup = productLookup;
-        this.orderService = orderService;
+        this.purchases = purchases;
         this.products = products;
     }
 
@@ -34,7 +34,7 @@ public class ReviewServiceImpl implements ReviewService {
     public Review submitReview(UserSession session, String productId, String text, int ratingValue) {
         User customer = accessGuard.requireCustomer(session);
         Product product = productLookup.getById(productId);
-        if (!orderService.hasPurchased(customer.getId(), productId)) {
+        if (!purchases.hasPurchased(customer.getId(), productId)) {
             throw new BusinessRuleViolationException("فقط خریداران این محصول می‌توانند نظر و امتیاز ثبت کنند.");
         }
         Review review = new Review(customer, text, Rating.of(ratingValue));
