@@ -1,0 +1,34 @@
+\subsection{اصل وارونگی وابستگی (\en{DIP})}\label{sec:solid-dip}
+
+ماژول‌های سطح بالا نباید به جزئیات ماژول‌های سطح پایین وابسته باشند؛ هر دو باید به انتزاع وابسته باشند. در فاز اول سازنده‌ی هر سرویس کلاس سرویس‌های دیگر را می‌گرفت و بیشتر سرویس‌ها \code{HashMap} خودشان را می‌ساختند. تغییر محل نگه‌داری داده یا حتی جایگزین کردن یک سرویس در آزمون، یعنی ویرایش خود سرویس‌ها.
+
+\begin{minipage}{\linewidth}\begin{LTR}
+\begin{lstlisting}[style=jv]
+// phase 1
+public PaymentService(AuthService authService, OrderService orderService,
+                      InventoryService inventoryService, PaymentGateway gateway)
+
+// phase 2
+public PaymentServiceImpl(AccessGuard accessGuard, OrderLookup orderLookup, StockKeeper stockKeeper,
+                          CardPaymentGateway gateway, PaymentRepository payments, OrderRepository orders)
+\end{lstlisting}
+\end{LTR}\end{minipage}
+
+سه تغییر این وارونگی را ساخت:
+
+\begin{enumerate}[leftmargin=1.6em]
+\item \textbf{ذخیره‌سازی پشت واسط.} برای هر تجمیع یک واسط \code{Repository} هست و پیاده‌سازی درون‌حافظه‌اش در \code{repository.memory}. سرویس‌ها فقط واسط را می‌شناسند، پس جایگزین کردن حافظه با فایل یا پایگاه داده یعنی نوشتن یک کلاس تازه.
+\item \textbf{سرویس به واسط وابسته است، نه به سرویس.} پیاده‌سازی‌ها در \code{service.impl} هستند و سازنده‌شان واسط‌های نقش‌محور (بخش \en{ISP}) و واسط‌های ذخیره‌سازی را می‌گیرد. هش گذرواژه هم پشت \code{PasswordHasher} رفت.
+\item \textbf{ریشه‌ی ترکیب.} \code{ShopServices} تنها جایی است که واسط و پیاده‌سازی را کنار هم می‌بیند. \code{Main} فقط آن را می‌سازد، داده‌ی نمونه را بارگذاری می‌کند و کنسول را راه می‌اندازد.
+\end{enumerate}
+
+\begin{minipage}{\linewidth}\begin{LTR}
+\begin{lstlisting}[style=jv]
+ShopServices.inMemory()                                          // the default wiring
+ShopServices.inMemory(PaymentGateway gateway, List<PaymentCheck> checks)
+ShopServices.inMemory(PaymentGateway gateway, List<PaymentCheck> checks,
+                      List<ProductOrdering> orderings)
+\end{lstlisting}
+\end{LTR}\end{minipage}
+
+فایده در عمل: آزمون‌ها با یک درگاه دیگر و یک بررسی اضافه‌ی پرداخت کل برنامه را می‌سازند، بدون اینکه کلاسی از برنامه تغییر کند (بخش~\ref{sec:solid-ocp}).

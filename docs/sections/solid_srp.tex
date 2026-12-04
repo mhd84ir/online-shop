@@ -1,0 +1,40 @@
+\subsection{اصل تک‌مسئولیتی (\en{SRP})}
+
+هر کلاس باید یک دلیل برای تغییر داشته باشد. در فاز اول پنج جا این‌طور نبود.
+
+\subsubsection{سرویس پرداخت}
+
+\code{PaymentService} نود‌وسه خط بود و چهار دلیل برای تغییر داشت: روند آغاز و انجام پرداخت، نگه‌داری نگاشت تراکنش به پرداخت و سفارش (دو \code{HashMap} در خود کلاس)، وارسی نتیجه‌ی درگاه، و کم کردن موجودی. اکنون هر کدام جای خودش را دارد:
+
+\begin{minipage}{\linewidth}\begin{LTR}
+\begin{lstlisting}[style=jv]
+// phase 1 (abridged)
+public class PaymentService implements PaymentResultListener {
+    private final Map<String, Payment> paymentsByTransactionId = new HashMap<>();
+    private final Map<String, Order> ordersByTransactionId = new HashMap<>();
+    public Payment initiatePayment(UserSession s, String orderId) { ... }
+    public Payment payWithCard(UserSession s, String orderId, CardInfo card) { ... }
+    public void onResult(GatewayResult result) { /* find, verify, deduct stock, mark paid */ }
+}
+
+// phase 2 (abridged)
+public class PaymentServiceImpl implements PaymentService { /* starts and pays */ }
+public class PaymentResultHandler implements PaymentResultListener {
+    private final List<PaymentCheck> checks;    // what is verified
+}
+public interface PaymentRepository { ... }       // where attempts are kept
+public interface StockKeeper { ... }             // what happens to the stock
+\end{lstlisting}
+\end{LTR}\end{minipage}
+
+\subsubsection{محصول}
+
+\code{Product} علاوه بر ویژگی‌های محصول، موجودی و تاریخچه‌ی تغییرهای آن را هم حساب می‌کرد و می‌دانست که یک عبارت جست‌وجو با آن می‌خواند یا نه. اکنون حساب موجودی در \code{StockLedger} است که آزمون واحد خودش (\code{StockLedgerTest}) را دارد و \code{Product} فقط آن را نگه می‌دارد؛ شرط جست‌وجو هم به \code{SearchTermCriterion} رفته است. نتیجه: اندازه‌ی \code{Product} از ۱۸۶ به ۱۴۷ خط رسیده و دلیل تغییرش فقط «ویژگی‌های محصول» است.
+
+\subsubsection{قالب‌بندی متن و منوها}
+
+\code{ViewFormatter} دویست‌وشش خط بود و متن محصول، سبد، سفارش و حساب را یک‌جا می‌ساخت. اکنون \code{ProductView}، \code{CartView}، \code{OrderView} و \code{AccountView} هرکدام یک مفهوم را می‌نویسند، \code{TextFormat} قالب مبلغ و تاریخ را دارد و \code{Labels} برچسب‌ها را از فایل \code{labels.properties} می‌خواند. \code{ShopCli} (صد‌ودو خط) هم حلقه‌ی اصلی بود و هم هر سه منو را با \code{switch} می‌ساخت؛ اکنون سی‌وهشت خط است: حلقه را نگه می‌دارد، و ساخت منو با \code{Menu} و منوی هر نقش (\code{GuestMenu}، \code{CustomerMenu}، \code{ManagerMenu}) انجام می‌شود.
+
+\subsubsection{ذخیره‌سازی}
+
+بیشتر سرویس‌ها \code{Map} خودشان را می‌ساختند و قاعده‌ی کار با نگه‌داری داده یک‌جا بود. اکنون نگه‌داری داده کار \factRepositories\ واسط \code{Repository} است (بخش~\ref{sec:solid-dip}) و سرویس‌ها فقط قاعده‌ی کار را دارند.
