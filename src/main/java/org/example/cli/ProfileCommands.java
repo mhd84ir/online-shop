@@ -37,7 +37,7 @@ public class ProfileCommands {
 
     private void viewProfile() {
         io.title("اطلاعات پروفایل");
-        io.println(ViewFormatter.profile(profileService.viewProfile(state.get())));
+        io.println(AccountView.profile(profileService.viewProfile(state.get())));
     }
 
     private void editProfile() {
@@ -49,6 +49,6 @@ public class ProfileCommands {
         User updated = profileService.updateProfile(state.get(),
                 fullName.isEmpty() ? null : fullName, email.isEmpty() ? null : email, phone.isEmpty() ? null : phone);
         io.success("پروفایل به‌روز شد.");
-        io.println(ViewFormatter.profile(updated));
+        io.println(AccountView.profile(updated));
     }
 }

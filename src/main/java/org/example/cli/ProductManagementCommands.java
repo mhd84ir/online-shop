@@ -49,7 +49,7 @@ public class ProductManagementCommands {
         List<Product> products = productAdmin.listAllProducts(state.get());
         io.title("همه‌ی محصولات");
         for (int i = 0; i < products.size(); i++) {
-            io.println((i + 1) + ". " + ViewFormatter.productLine(products.get(i)));
+            io.println((i + 1) + ". " + ProductView.productLine(products.get(i)));
         }
         return products;
     }

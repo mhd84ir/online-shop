@@ -55,7 +55,7 @@ public class AddressCommands {
             return;
         }
         for (int i = 0; i < addresses.size(); i++) {
-            io.println((i + 1) + ". " + ViewFormatter.address(addresses.get(i)));
+            io.println((i + 1) + ". " + AccountView.address(addresses.get(i)));
         }
     }
 

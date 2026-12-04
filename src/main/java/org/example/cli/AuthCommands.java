@@ -41,7 +41,7 @@ public class AuthCommands {
         io.attempt(() -> {
             UserSession session = authenticator.login(identifier, password);
             state.login(session);
-            io.success("با موفقیت وارد شدید (" + ViewFormatter.role(session.getRole()) + ").");
+            io.success("با موفقیت وارد شدید (" + Labels.of(session.getRole()) + ").");
         });
     }
 

@@ -73,6 +73,6 @@ public class InventoryCommands {
         if (history.isEmpty()) {
             io.println("تغییری ثبت نشده است.");
         }
-        history.forEach(change -> io.println(ViewFormatter.stockChange(change)));
+        history.forEach(change -> io.println(ProductView.stockChange(change)));
     }
 }

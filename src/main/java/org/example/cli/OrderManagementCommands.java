@@ -42,12 +42,12 @@ public class OrderManagementCommands {
         }
         io.title("سفارش‌ها");
         for (int i = 0; i < orders.size(); i++) {
-            io.println((i + 1) + ". " + ViewFormatter.orderLine(orders.get(i)));
+            io.println((i + 1) + ". " + OrderView.orderLine(orders.get(i)));
         }
         OptionalInt index = io.chooseIndex("شماره‌ی سفارش برای دیدن جزئیات", orders.size());
         if (index.isPresent()) {
             io.title("جزئیات سفارش");
-            io.println(ViewFormatter.orderDetails(orders.get(index.getAsInt())));
+            io.println(OrderView.orderDetails(orders.get(index.getAsInt())));
         }
     }
 }

@@ -60,7 +60,7 @@ public class CatalogCommands {
         }
         io.title("فهرست محصولات");
         for (int i = 0; i < products.size(); i++) {
-            io.println((i + 1) + ". " + ViewFormatter.productLine(products.get(i)));
+            io.println((i + 1) + ". " + ProductView.productLine(products.get(i)));
         }
         OptionalInt index = io.chooseIndex("شماره‌ی محصول برای دیدن جزئیات", products.size());
         if (index.isPresent()) {
@@ -103,7 +103,7 @@ public class CatalogCommands {
             return;
         }
         List<ProductOrdering> orderings = productCatalog.availableOrderings();
-        List<String> labels = orderings.stream().map(ViewFormatter::orderingLabel).toList();
+        List<String> labels = orderings.stream().map(Labels::of).toList();
         int choice = io.chooseOption("مرتب‌سازی", labels, "بدون مرتب‌سازی");
         showProducts(choice == 0 ? products : productCatalog.sortProducts(products, orderings.get(choice - 1)));
     }
@@ -140,7 +140,7 @@ public class CatalogCommands {
     private void showDetails(Product product) {
         while (true) {
             io.title("جزئیات محصول");
-            io.println(ViewFormatter.productDetails(product));
+            io.println(ProductView.productDetails(product));
             int choice = io.chooseOption("عملیات محصول",
                     List.of("افزودن به سبد خرید", "مشاهده نظرات", "ثبت نظر و امتیاز"), "بازگشت");
             switch (choice) {
@@ -167,7 +167,7 @@ public class CatalogCommands {
             io.println("هنوز نظری ثبت نشده است.");
             return;
         }
-        reviews.forEach(review -> io.println(ViewFormatter.review(review)));
+        reviews.forEach(review -> io.println(ProductView.review(review)));
     }
 
     private void submitReview(Product product) {

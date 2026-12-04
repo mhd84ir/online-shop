@@ -1,16 +1,19 @@
 package org.example;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import org.example.cli.Labels;
 import org.example.model.OrderStatus;
 import org.example.model.PaymentStatus;
+import org.example.model.Product;
 import org.example.model.ProductOrdering;
 import org.example.model.StandardProductOrdering;
 import org.example.model.StockChangeReason;
 import org.example.model.UserRole;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 /** Every constant that is shown to the user must have a label in labels.properties. */
 class LabelsTest {

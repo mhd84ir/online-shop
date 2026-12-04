@@ -25,7 +25,7 @@ public class CartCommands {
         while (true) {
             io.attempt(() -> {
                 io.title("سبد خرید");
-                io.println(ViewFormatter.cart(cartService.viewCart(state.get())));
+                io.println(CartView.cart(cartService.viewCart(state.get())));
             });
             int choice = io.chooseOption("عملیات سبد خرید",
                     List.of("تغییر تعداد یک محصول", "حذف یک محصول", "خالی کردن سبد خرید", "شروع فرایند خرید و ثبت سفارش"),
