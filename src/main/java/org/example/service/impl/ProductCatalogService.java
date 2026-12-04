@@ -6,6 +6,8 @@ import org.example.model.Product;
 import org.example.model.ProductFilter;
 import org.example.model.ProductSortOption;
 import org.example.model.exception.NotFoundException;
+import org.example.model.filter.ProductCriterion;
+import org.example.model.filter.SearchTermCriterion;
 import org.example.model.exception.ValidationException;
 import org.example.repository.ProductRepository;
 import org.example.service.CategoryLookup;
@@ -52,7 +54,7 @@ public class ProductCatalogService implements ProductCatalog, ProductLookup {
             throw new ValidationException(
                     "عبارت جست‌وجو نباید بیشتر از " + MAX_SEARCH_TERM_LENGTH + " کاراکتر باشد.");
         }
-        return listActiveProducts().stream().filter(product -> product.matchesSearchTerm(term)).toList();
+        return filterActive(new SearchTermCriterion(term));
     }
 
     @Override
@@ -69,6 +71,10 @@ public class ProductCatalogService implements ProductCatalog, ProductLookup {
         List<Product> sorted = new ArrayList<>(toSort);
         sorted.sort(option.comparator());
         return sorted;
+    }
+
+    private List<Product> filterActive(ProductCriterion criterion) {
+        return listActiveProducts().stream().filter(criterion::matches).toList();
     }
 
     @Override
