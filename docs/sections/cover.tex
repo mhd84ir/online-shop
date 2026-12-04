@@ -1,0 +1,45 @@
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{-0.6cm}
+\includegraphics[width=3.3cm]{amirkabir_logo.png}\\[0.25cm]
+{\titlefont\large\bfseries دانشکده‌ی ریاضی و علوم کامپیوتر \quad\ndsh\quad درس اصول طراحی نرم‌افزار}\\[3pt]
+{\titlefont\small استاد: دکتر هانیه فلاح \quad\ndsh\quad سرتدریسیار: امیرمحمد ذاکر \quad\ndsh\quad آذر ۱۴۰۵}\\[0.3cm]
+{\color{cNavy}\rule{0.86\linewidth}{1.2pt}}\\[0.25cm]
+{\titlefont\fontsize{26}{32}\selectfont\bfseries\color{cNavy} سند طراحی \quad فاز ۲ پروژه}\\[0.12cm]
+{\titlefont\large\color{cMuted} نمودارهای \en{UML} و بازطراحی بر اساس اصول \en{SOLID} \ndsh\ فروشگاه اینترنتی}\\[0.2cm]
+{\color{cNavy}\rule{0.86\linewidth}{1.2pt}}\\[0.4cm]
+\begin{tcolorbox}[colback=cNavy!5,colframe=cNavy!60,arc=5pt,boxrule=0.7pt,width=0.95\linewidth,center,
+   left=10pt,right=10pt,top=6pt,bottom=6pt,breakable=false]
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedleft\arraybackslash}p{4.3cm} >{\centering\arraybackslash}p{2.3cm} X@{}}
+\rowcolor{cNavy!10}\textbf{عضو گروه} & \textbf{شماره‌ی دانشجویی} & \textbf{شاخه‌ی شخصی در مخزن}\\
+محمد حسین دهقان & ۴۰۲۱۳۴۱۵ & \code{member-1}\\
+عسل ابدالی & ۴۰۲۱۳۴۰۱ & \code{member-2}\\
+\end{tabularx}
+\par\vspace{5pt}\noindent\hfil
+{\titlefont\bfseries مخزن \en{GitHub}:} \quad \url{https://github.com/mhd84ir/online-shop}
+\end{tcolorbox}\par\vspace{0.25cm}
+\begin{tcolorbox}[colback=white,colframe=cNavy!60,arc=5pt,boxrule=0.7pt,width=0.95\linewidth,center,
+   left=8pt,right=8pt,top=5pt,bottom=5pt,breakable=false,title={تقسیم کار},coltitle=white,colbacktitle=cNavy,fonttitle=\titlefont\bfseries\small]
+\footnotesize\raggedright
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedleft\arraybackslash}p{2.0cm} X X@{}}
+\rowcolor{cNavy!8}& \textbf{محمد حسین دهقان} & \textbf{عسل ابدالی}\\
+\textbf{کد} &
+ذخیره‌سازی پشت واسط و ریشه‌ی ترکیب (\en{DIP})؛ واسط‌های نقش‌محور سرویس‌ها (\en{ISP})؛ \code{StockLedger} (\en{SRP})؛ آزمون‌های رفتار فاز ۱ و \code{StockLedger} &
+درگاه پرداخت، وارسی نتیجه و آزمون قرارداد (\en{SRP}، \en{OCP}، \en{LSP})؛ فیلتر و ترتیب قابل‌افزودن (\en{OCP})؛ نماها و منوها (\en{SRP})\\
+\textbf{نمودارها} &
+کلاس (۱۹ شکل)، مؤلفه، استقرار &
+شیء (با آزمون سناریو)، فعالیت، توالی (امتیازی)\\
+\textbf{سند} &
+معرفی سامانه؛ توضیح نمودارهای کلاس، مؤلفه و استقرار؛ بخش‌های \en{SRP}، \en{ISP} و \en{DIP}؛ \code{README.md} و \code{.gitignore} &
+صفحه‌ی اول؛ توضیح نمودارهای شیء، فعالیت و توالی؛ بخش‌های \en{OCP} و \en{LSP}؛ صحت‌سنجی؛ ساخت \en{PDF}\\
+\textbf{گیت‌هاب} &
+هر مورد روی شاخه‌ی \code{feature/...} و ادغام آن با درخواست ادغام به \code{member-1}؛ بازبینی درخواست‌های ادغام عسل &
+هر مورد روی شاخه‌ی \code{feature/...} و ادغام آن با درخواست ادغام به \code{member-2}؛ بازبینی درخواست‌های ادغام محمد حسین\\
+\end{tabularx}
+\end{tcolorbox}\par\vspace{0.2cm}
+{\titlefont\scriptsize\color{cMuted} شاخه‌ی \code{develop} با درخواست ادغام از \code{member-1} و \code{member-2} ساخته می‌شود و در پایان به \code{main} می‌رود.}
+\vfill
+\end{titlepage}
