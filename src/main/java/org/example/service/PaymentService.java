@@ -14,16 +14,16 @@ public class PaymentService {
 
     private final AccessGuard accessGuard;
     private final OrderService orderService;
-    private final InventoryService inventoryService;
+    private final StockKeeper stockKeeper;
     private final CardPaymentGateway gateway;
     private final PaymentRepository payments;
     private final OrderRepository orders;
 
-    public PaymentService(AccessGuard accessGuard, OrderService orderService, InventoryService inventoryService,
+    public PaymentService(AccessGuard accessGuard, OrderService orderService, StockKeeper stockKeeper,
                           CardPaymentGateway gateway, PaymentRepository payments, OrderRepository orders) {
         this.accessGuard = accessGuard;
         this.orderService = orderService;
-        this.inventoryService = inventoryService;
+        this.stockKeeper = stockKeeper;
         this.gateway = gateway;
         this.payments = payments;
         this.orders = orders;
@@ -34,7 +34,7 @@ public class PaymentService {
         User customer = accessGuard.requireCustomer(session);
         Order order = orderService.getOrderOf(customer, orderId);
         order.ensurePayable();
-        inventoryService.ensureStockCovers(order);
+        stockKeeper.ensureStockCovers(order);
         return order.findPendingPayment().orElseGet(() -> openNewPayment(order));
     }
 

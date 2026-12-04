@@ -119,43 +119,43 @@ class ManagerAndReviewRulesTest {
     @Test
     void onlyTheManagerCanCreateEditAndDeactivateProducts() {
         ProductInput input = new ProductInput("x", "", "b", 1, 1, laptops.getId(), List.of());
-        Product headset = shop.products.createProduct(manager,
+        Product headset = shop.productAdmin.createProduct(manager,
                 new ProductInput("هدفون جدید", "d", "b", 1000, 5, laptops.getId(), List.of()));
 
-        assertThrows(AccessDeniedException.class, () -> shop.products.createProduct(ali, input));
-        assertThrows(AccessDeniedException.class, () -> shop.products.updateProduct(ali, headset.getId(), input));
-        assertThrows(AccessDeniedException.class, () -> shop.products.deactivateProduct(ali, headset.getId()));
-        assertTrue(shop.products.listActiveProducts().contains(headset));
+        assertThrows(AccessDeniedException.class, () -> shop.productAdmin.createProduct(ali, input));
+        assertThrows(AccessDeniedException.class, () -> shop.productAdmin.updateProduct(ali, headset.getId(), input));
+        assertThrows(AccessDeniedException.class, () -> shop.productAdmin.deactivateProduct(ali, headset.getId()));
+        assertTrue(shop.catalog.listActiveProducts().contains(headset));
     }
 
     @Test
     void productCreationRequiresNameAndCategory() {
-        assertThrows(ValidationException.class, () -> shop.products.createProduct(manager,
+        assertThrows(ValidationException.class, () -> shop.productAdmin.createProduct(manager,
                 new ProductInput(" ", "", "b", 1, 1, laptops.getId(), List.of())));
-        assertThrows(ValidationException.class, () -> shop.products.createProduct(manager,
+        assertThrows(ValidationException.class, () -> shop.productAdmin.createProduct(manager,
                 new ProductInput("x", "", "b", 1, 1, null, List.of())));
-        assertThrows(ValidationException.class, () -> shop.products.createProduct(manager,
+        assertThrows(ValidationException.class, () -> shop.productAdmin.createProduct(manager,
                 new ProductInput("x", "", "b", 1, 1, "nope", List.of())));
     }
 
     @Test
     void anInvalidEditChangesNothingAndAValidOneRecordsTheStockChange() {
-        Product headset = shop.products.createProduct(manager,
+        Product headset = shop.productAdmin.createProduct(manager,
                 new ProductInput("هدفون جدید", "d", "b", 1000, 5, laptops.getId(), List.of()));
 
-        assertThrows(NotFoundException.class, () -> shop.products.updateProduct(manager, "nope",
+        assertThrows(NotFoundException.class, () -> shop.productAdmin.updateProduct(manager, "nope",
                 new ProductInput("y", "", "b", 1, 1, laptops.getId(), List.of())));
-        assertThrows(ValidationException.class, () -> shop.products.updateProduct(manager, headset.getId(),
+        assertThrows(ValidationException.class, () -> shop.productAdmin.updateProduct(manager, headset.getId(),
                 new ProductInput("y", "", "b", -5, 1, laptops.getId(), List.of())));
-        assertThrows(ValidationException.class, () -> shop.products.updateProduct(manager, headset.getId(),
+        assertThrows(ValidationException.class, () -> shop.productAdmin.updateProduct(manager, headset.getId(),
                 new ProductInput("y", "", "b", 5, -1, laptops.getId(), List.of())));
-        assertThrows(ValidationException.class, () -> shop.products.updateProduct(manager, headset.getId(),
+        assertThrows(ValidationException.class, () -> shop.productAdmin.updateProduct(manager, headset.getId(),
                 new ProductInput("", "", "b", 5, 1, laptops.getId(), List.of())));
         assertEquals("هدفون جدید", headset.getName());
         assertEquals(1000, headset.getPrice().amount());
         assertEquals(5, headset.getStockQuantity());
 
-        shop.products.updateProduct(manager, headset.getId(),
+        shop.productAdmin.updateProduct(manager, headset.getId(),
                 new ProductInput("هدفون جدید", "d", "b", 2000, 9, laptops.getId(), List.of()));
         assertEquals(2000, headset.getPrice().amount());
         assertEquals(9, headset.getStockQuantity());
@@ -166,10 +166,10 @@ class ManagerAndReviewRulesTest {
     void aDeactivatedProductIsHiddenNotPurchasableAndKeepsPastOrders() {
         Order order = shop.paidOrder(ali, vivobook, 1);
 
-        shop.products.deactivateProduct(manager, vivobook.getId());
+        shop.productAdmin.deactivateProduct(manager, vivobook.getId());
 
-        assertFalse(shop.products.listActiveProducts().contains(vivobook));
-        assertTrue(shop.products.searchProducts("Vivobook").isEmpty());
+        assertFalse(shop.catalog.listActiveProducts().contains(vivobook));
+        assertTrue(shop.catalog.searchProducts("Vivobook").isEmpty());
         assertThrows(BusinessRuleViolationException.class, () -> shop.carts.addToCart(ali, vivobook.getId(), 1));
         assertTrue(shop.orders.viewMyOrder(ali, order.getId()).getItems().get(0).productName().contains("Vivobook"));
     }

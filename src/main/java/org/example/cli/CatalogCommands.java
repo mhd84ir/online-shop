@@ -13,7 +13,7 @@ import org.example.model.Rating;
 import org.example.model.Review;
 import org.example.service.CartService;
 import org.example.service.CategoryService;
-import org.example.service.ProductService;
+import org.example.service.ProductCatalog;
 import org.example.service.ReviewService;
 
 /** Screens for browsing the shop: product list, categories, search, filter, sort, details and reviews. */
@@ -23,16 +23,16 @@ public class CatalogCommands {
 
     private final ConsoleIO io;
     private final SessionState state;
-    private final ProductService productService;
+    private final ProductCatalog productCatalog;
     private final CategoryService categoryService;
     private final CartService cartService;
     private final ReviewService reviewService;
 
-    public CatalogCommands(ConsoleIO io, SessionState state, ProductService productService,
+    public CatalogCommands(ConsoleIO io, SessionState state, ProductCatalog productCatalog,
                            CategoryService categoryService, CartService cartService, ReviewService reviewService) {
         this.io = io;
         this.state = state;
-        this.productService = productService;
+        this.productCatalog = productCatalog;
         this.categoryService = categoryService;
         this.cartService = cartService;
         this.reviewService = reviewService;
@@ -43,7 +43,7 @@ public class CatalogCommands {
             int choice = io.chooseOption("فروشگاه",
                     List.of("فهرست محصولات", "دسته‌بندی‌ها", "جست‌وجوی محصول", "فیلتر و مرتب‌سازی محصولات"), "بازگشت");
             switch (choice) {
-                case 1 -> io.attempt(() -> showProducts(productService.listActiveProducts()));
+                case 1 -> io.attempt(() -> showProducts(productCatalog.listActiveProducts()));
                 case 2 -> io.attempt(this::browseCategories);
                 case 3 -> io.attempt(this::search);
                 case 4 -> io.attempt(this::filterAndSort);
@@ -83,7 +83,7 @@ public class CatalogCommands {
         if (index.isEmpty()) {
             return;
         }
-        List<Product> products = productService.listProductsOfCategory(categories.get(index.getAsInt()).getId());
+        List<Product> products = productCatalog.listProductsOfCategory(categories.get(index.getAsInt()).getId());
         if (products.isEmpty()) {
             io.println("در این دسته‌بندی محصولی وجود ندارد.");
         } else {
@@ -93,12 +93,12 @@ public class CatalogCommands {
 
     private void search() {
         String term = io.readLine("عبارت جست‌وجو");
-        showProducts(productService.searchProducts(term));
+        showProducts(productCatalog.searchProducts(term));
     }
 
     private void filterAndSort() {
         ProductFilter filter = readFilter();
-        List<Product> products = productService.filterProducts(filter);
+        List<Product> products = productCatalog.filterProducts(filter);
         if (products.isEmpty()) {
             io.println(NO_PRODUCT_FOUND);
             return;
@@ -106,7 +106,7 @@ public class CatalogCommands {
         ProductSortOption[] options = ProductSortOption.values();
         List<String> labels = Arrays.stream(options).map(ViewFormatter::sortOption).toList();
         int choice = io.chooseOption("مرتب‌سازی", labels, "بدون مرتب‌سازی");
-        showProducts(choice == 0 ? products : productService.sortProducts(products, options[choice - 1]));
+        showProducts(choice == 0 ? products : productCatalog.sortProducts(products, options[choice - 1]));
     }
 
     private ProductFilter readFilter() {

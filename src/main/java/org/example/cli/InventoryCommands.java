@@ -4,16 +4,16 @@ import java.util.List;
 import java.util.OptionalInt;
 import org.example.model.Product;
 import org.example.model.StockChange;
-import org.example.service.InventoryService;
+import org.example.service.InventoryManagement;
 
 /** The manager's stock screens. */
 public class InventoryCommands {
 
     private final ConsoleIO io;
     private final SessionState state;
-    private final InventoryService inventoryService;
+    private final InventoryManagement inventoryService;
 
-    public InventoryCommands(ConsoleIO io, SessionState state, InventoryService inventoryService) {
+    public InventoryCommands(ConsoleIO io, SessionState state, InventoryManagement inventoryService) {
         this.io = io;
         this.state = state;
         this.inventoryService = inventoryService;

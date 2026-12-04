@@ -13,14 +13,15 @@ import org.example.service.AddressService;
 import org.example.service.Authenticator;
 import org.example.service.CartService;
 import org.example.service.CategoryService;
-import org.example.service.InventoryService;
+import org.example.service.InventoryManagement;
 import org.example.service.OrderService;
 import org.example.service.PasswordHasher;
 import org.example.service.PasswordRecoveryService;
 import org.example.service.PaymentResultHandler;
 import org.example.service.PaymentService;
 import org.example.service.Pbkdf2PasswordHasher;
-import org.example.service.ProductService;
+import org.example.service.ProductAdministration;
+import org.example.service.ProductCatalog;
 import org.example.service.ProfileService;
 import org.example.service.ReviewService;
 import org.example.service.SampleDataLoader;
@@ -42,8 +43,9 @@ final class ShopFixture {
     final ProfileService profile;
     final AddressService addresses;
     final CategoryService categories;
-    final ProductService products;
-    final InventoryService inventory;
+    final ProductCatalog catalog;
+    final ProductAdministration productAdmin;
+    final InventoryManagement inventory;
     final CartService carts;
     final OrderService orders;
     final PaymentService payments;
@@ -63,14 +65,15 @@ final class ShopFixture {
         profile = services.profile();
         addresses = services.addresses();
         categories = services.categories();
-        products = services.products();
+        catalog = services.catalog();
+        productAdmin = services.productAdmin();
         inventory = services.inventory();
         carts = services.carts();
         orders = services.orders();
         payments = services.payments();
         paymentResults = services.paymentResults();
         reviews = services.reviews();
-        new SampleDataLoader(registration, auth, addresses, categories, products).load();
+        new SampleDataLoader(registration, auth, addresses, categories, productAdmin).load();
     }
 
     UserSession managerSession() {
@@ -94,7 +97,7 @@ final class ShopFixture {
     }
 
     Product productNamed(String fragment) {
-        return products.searchProducts(fragment).get(0);
+        return catalog.searchProducts(fragment).get(0);
     }
 
     Address firstAddress(UserSession session) {
@@ -117,6 +120,6 @@ final class ShopFixture {
     }
 
     List<Product> activeProducts() {
-        return products.listActiveProducts();
+        return catalog.listActiveProducts();
     }
 }

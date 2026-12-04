@@ -35,38 +35,38 @@ class CatalogRulesTest {
 
     @Test
     void onlyActiveProductsAreListedAndNoneIsNegative() {
-        List<Product> active = shop.products.listActiveProducts();
+        List<Product> active = shop.catalog.listActiveProducts();
 
         assertEquals(8, active.size());
-        assertEquals(9, shop.products.listAllProducts(manager).size());
+        assertEquals(9, shop.productAdmin.listAllProducts(manager).size());
         assertTrue(active.stream().allMatch(p -> p.isActive() && p.getStockQuantity() >= 0));
     }
 
     @Test
     void productsWithNegativePriceOrStockCannotBeCreated() {
-        assertThrows(ValidationException.class, () -> shop.products.createProduct(manager,
+        assertThrows(ValidationException.class, () -> shop.productAdmin.createProduct(manager,
                 new ProductInput("x", "", "b", -1, 1, laptops.getId(), List.of())));
-        assertThrows(ValidationException.class, () -> shop.products.createProduct(manager,
+        assertThrows(ValidationException.class, () -> shop.productAdmin.createProduct(manager,
                 new ProductInput("x", "", "b", 1, -1, laptops.getId(), List.of())));
     }
 
     @Test
     void detailsOfAMissingProductAreNotFound() {
-        assertThrows(NotFoundException.class, () -> shop.products.getProductDetails("missing"));
+        assertThrows(NotFoundException.class, () -> shop.catalog.getProductDetails("missing"));
     }
 
     @Test
     void searchFindsActiveProductsOnly() {
-        assertEquals(3, shop.products.searchProducts("لپ‌تاپ").size());
-        assertTrue(shop.products.searchProducts("M90").isEmpty());
-        assertTrue(shop.products.searchProducts("zzzz").isEmpty());
+        assertEquals(3, shop.catalog.searchProducts("لپ‌تاپ").size());
+        assertTrue(shop.catalog.searchProducts("M90").isEmpty());
+        assertTrue(shop.catalog.searchProducts("zzzz").isEmpty());
     }
 
     @Test
     void searchTermMustBeNonEmptyAndAtMostOneHundredCharacters() {
-        assertThrows(ValidationException.class, () -> shop.products.searchProducts("a".repeat(101)));
-        assertTrue(shop.products.searchProducts("a".repeat(100)).isEmpty());
-        assertThrows(ValidationException.class, () -> shop.products.searchProducts("  "));
+        assertThrows(ValidationException.class, () -> shop.catalog.searchProducts("a".repeat(101)));
+        assertTrue(shop.catalog.searchProducts("a".repeat(100)).isEmpty());
+        assertThrows(ValidationException.class, () -> shop.catalog.searchProducts("  "));
     }
 
     @Test
@@ -77,27 +77,27 @@ class CatalogRulesTest {
         assertThrows(ValidationException.class, () -> Rating.of(6));
         assertThrows(ValidationException.class, () -> Rating.of(0));
         assertThrows(NotFoundException.class,
-                () -> shop.products.filterProducts(ProductFilter.none().inCategory("nope")));
+                () -> shop.catalog.filterProducts(ProductFilter.none().inCategory("nope")));
     }
 
     @Test
     void filterCombinesCategoryPriceBrandAndAvailability() {
-        assertEquals(2, shop.products.filterProducts(ProductFilter.none().inCategory(laptops.getId())
+        assertEquals(2, shop.catalog.filterProducts(ProductFilter.none().inCategory(laptops.getId())
                 .withPriceRange(Money.of(30_000_000), null)).size());
-        assertEquals(2, shop.products.filterProducts(ProductFilter.none().withBrand("لاجیتک")).size());
-        assertEquals(7, shop.products.filterProducts(ProductFilter.none().availableOnly()).size());
+        assertEquals(2, shop.catalog.filterProducts(ProductFilter.none().withBrand("لاجیتک")).size());
+        assertEquals(7, shop.catalog.filterProducts(ProductFilter.none().availableOnly()).size());
     }
 
     @Test
     void sortingUsesOnlyTheDefinedOptions() {
-        List<Product> active = shop.products.listActiveProducts();
+        List<Product> active = shop.catalog.listActiveProducts();
 
-        List<Product> cheapest = shop.products.sortProducts(active, ProductSortOption.CHEAPEST);
+        List<Product> cheapest = shop.catalog.sortProducts(active, ProductSortOption.CHEAPEST);
         assertEquals(1_800_000, cheapest.get(0).getPrice().amount());
         assertEquals(68_000_000, cheapest.get(cheapest.size() - 1).getPrice().amount());
         assertEquals(68_000_000,
-                shop.products.sortProducts(active, ProductSortOption.MOST_EXPENSIVE).get(0).getPrice().amount());
-        assertThrows(ValidationException.class, () -> shop.products.sortProducts(active, null));
+                shop.catalog.sortProducts(active, ProductSortOption.MOST_EXPENSIVE).get(0).getPrice().amount());
+        assertThrows(ValidationException.class, () -> shop.catalog.sortProducts(active, null));
     }
 
     @Test
@@ -108,11 +108,11 @@ class CatalogRulesTest {
 
     @Test
     void productsOfACategoryAreActiveOnesAndTheCategoryMustExist() {
-        assertEquals(3, shop.products.listProductsOfCategory(laptops.getId()).size());
-        assertThrows(NotFoundException.class, () -> shop.products.listProductsOfCategory("nope"));
+        assertEquals(3, shop.catalog.listProductsOfCategory(laptops.getId()).size());
+        assertThrows(NotFoundException.class, () -> shop.catalog.listProductsOfCategory("nope"));
 
         Category empty = shop.categories.createCategory(manager, "خالی");
-        assertTrue(shop.products.listProductsOfCategory(empty.getId()).isEmpty());
+        assertTrue(shop.catalog.listProductsOfCategory(empty.getId()).isEmpty());
     }
 
     @Test
@@ -122,10 +122,10 @@ class CatalogRulesTest {
         shop.paidOrder(ali, vivobook, 2);
         shop.reviews.submitReview(ali, vivobook.getId(), "عالی", 4);
 
-        assertEquals(1, shop.products.filterProducts(ProductFilter.none().withMinRating(Rating.of(4))).size());
+        assertEquals(1, shop.catalog.filterProducts(ProductFilter.none().withMinRating(Rating.of(4))).size());
         assertSame(vivobook,
-                shop.products.sortProducts(shop.activeProducts(), ProductSortOption.HIGHEST_RATED).get(0));
+                shop.catalog.sortProducts(shop.activeProducts(), ProductSortOption.HIGHEST_RATED).get(0));
         assertSame(vivobook,
-                shop.products.sortProducts(shop.activeProducts(), ProductSortOption.MOST_POPULAR).get(0));
+                shop.catalog.sortProducts(shop.activeProducts(), ProductSortOption.MOST_POPULAR).get(0));
     }
 }

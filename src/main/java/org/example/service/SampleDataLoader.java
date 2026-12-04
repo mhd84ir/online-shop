@@ -16,16 +16,16 @@ public class SampleDataLoader {
     private final Authenticator authenticator;
     private final AddressService addressService;
     private final CategoryService categoryService;
-    private final ProductService productService;
+    private final ProductAdministration productAdmin;
     private int imageCounter;
 
     public SampleDataLoader(AccountRegistration registration, Authenticator authenticator, AddressService addressService,
-                            CategoryService categoryService, ProductService productService) {
+                            CategoryService categoryService, ProductAdministration productAdmin) {
         this.registration = registration;
         this.authenticator = authenticator;
         this.addressService = addressService;
         this.categoryService = categoryService;
-        this.productService = productService;
+        this.productAdmin = productAdmin;
     }
 
     public void load() {
@@ -58,7 +58,7 @@ public class SampleDataLoader {
 
     private void addProduct(UserSession manager, String name, String description, String brand,
                             long price, int stock, Category category) {
-        productService.createProduct(manager,
+        productAdmin.createProduct(manager,
                 new ProductInput(name, description, brand, price, stock, category.getId(),
                         List.of("images/product-" + (++imageCounter) + ".jpg")));
     }
@@ -66,11 +66,11 @@ public class SampleDataLoader {
     /** One product that is no longer sold, to show that inactive products stay out of every customer list. */
     private void addDiscontinuedProduct(UserSession manager, Category category) {
         String name = "ماوس قدیمی لاجیتک M90";
-        productService.createProduct(manager,
+        productAdmin.createProduct(manager,
                 new ProductInput(name, "مدل متوقف‌شده", "لاجیتک", 450_000, 3, category.getId(), List.of()));
-        productService.listAllProducts(manager).stream()
+        productAdmin.listAllProducts(manager).stream()
                 .filter(product -> product.getName().equals(name))
-                .forEach(product -> productService.deactivateProduct(manager, product.getId()));
+                .forEach(product -> productAdmin.deactivateProduct(manager, product.getId()));
     }
 
     private void loadCustomerAddress() {

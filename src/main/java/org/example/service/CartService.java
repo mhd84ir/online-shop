@@ -10,10 +10,10 @@ import org.example.repository.CartRepository;
 public class CartService {
 
     private final AccessGuard accessGuard;
-    private final ProductService productService;
+    private final ProductLookup productService;
     private final CartRepository carts;
 
-    public CartService(AccessGuard accessGuard, ProductService productService, CartRepository carts) {
+    public CartService(AccessGuard accessGuard, ProductLookup productService, CartRepository carts) {
         this.accessGuard = accessGuard;
         this.productService = productService;
         this.carts = carts;
