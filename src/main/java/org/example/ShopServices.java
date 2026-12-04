@@ -1,5 +1,7 @@
 package org.example;
 
+import org.example.repository.memory.InMemoryCategoryRepository;
+import org.example.repository.memory.InMemoryProductRepository;
 import org.example.repository.memory.InMemoryRecoveryTokenRepository;
 import org.example.repository.memory.InMemorySessionRepository;
 import org.example.repository.memory.InMemoryUserRepository;
@@ -43,15 +45,16 @@ public record ShopServices(
         PasswordRecoveryService recovery = new PasswordRecoveryService(users, new InMemoryRecoveryTokenRepository());
         ProfileService profile = new ProfileService(auth, users);
         AddressService addresses = new AddressService(auth, userRepository);
-        CategoryService categories = new CategoryService(auth);
-        ProductService products = new ProductService(auth, categories);
-        InventoryService inventory = new InventoryService(auth, products);
+        CategoryService categories = new CategoryService(auth, new InMemoryCategoryRepository());
+        InMemoryProductRepository productRepository = new InMemoryProductRepository();
+        ProductService products = new ProductService(auth, categories, productRepository);
+        InventoryService inventory = new InventoryService(auth, products, productRepository);
         CartService carts = new CartService(auth, products);
         OrderService orders = new OrderService(auth, carts);
         SimulatedPaymentGateway gateway = new SimulatedPaymentGateway();
         PaymentService payments = new PaymentService(auth, orders, inventory, gateway);
         gateway.setResultListener(payments);
-        ReviewService reviews = new ReviewService(auth, products, orders);
+        ReviewService reviews = new ReviewService(auth, products, orders, productRepository);
         return new ShopServices(users, auth, recovery, profile, addresses, categories, products, inventory,
                 carts, orders, gateway, payments, reviews);
     }
