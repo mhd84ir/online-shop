@@ -14,6 +14,7 @@ import org.example.service.CategoryService;
 import org.example.service.InventoryService;
 import org.example.service.OrderService;
 import org.example.service.PasswordHasher;
+import org.example.service.Pbkdf2PasswordHasher;
 import org.example.service.PasswordRecoveryService;
 import org.example.service.PaymentResultHandler;
 import org.example.service.PaymentService;
@@ -32,7 +33,7 @@ final class ShopFixture {
     static final String AMOUNT_MISMATCH_CARD = "6037991100009999";
 
     final ShopServices services;
-    final PasswordHasher hasher = new PasswordHasher();
+    final PasswordHasher hasher = new Pbkdf2PasswordHasher();
     final UserService users;
     final AuthService auth;
     final PasswordRecoveryService recovery;

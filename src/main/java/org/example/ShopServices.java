@@ -15,7 +15,7 @@ import org.example.service.CartService;
 import org.example.service.CategoryService;
 import org.example.service.InventoryService;
 import org.example.service.OrderService;
-import org.example.service.PasswordHasher;
+import org.example.service.Pbkdf2PasswordHasher;
 import org.example.service.PasswordRecoveryService;
 import org.example.service.PaymentGateway;
 import org.example.service.PaymentResultHandler;
@@ -52,7 +52,7 @@ public record ShopServices(
     /** Same wiring with another bank gateway and another set of rules for the gateway's results. */
     public static ShopServices inMemory(PaymentGateway gateway, List<PaymentCheck> paymentChecks) {
         InMemoryUserRepository userRepository = new InMemoryUserRepository();
-        UserService users = new UserService(new PasswordHasher(), userRepository);
+        UserService users = new UserService(new Pbkdf2PasswordHasher(), userRepository);
         AuthService auth = new AuthService(users, new InMemorySessionRepository());
         PasswordRecoveryService recovery = new PasswordRecoveryService(users, new InMemoryRecoveryTokenRepository());
         ProfileService profile = new ProfileService(auth, users);
