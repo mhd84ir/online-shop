@@ -1,6 +1,6 @@
 package org.example.cli;
 
-import java.util.List;
+import org.example.cli.menu.Menu;
 import org.example.model.User;
 import org.example.service.ProfileService;
 
@@ -21,18 +21,11 @@ public class ProfileCommands {
     }
 
     public void showMenu() {
-        while (true) {
-            int choice = io.chooseOption("پروفایل کاربری",
-                    List.of("مشاهده پروفایل", "ویرایش پروفایل", "مدیریت آدرس‌ها"), "بازگشت");
-            switch (choice) {
-                case 1 -> io.attempt(this::viewProfile);
-                case 2 -> io.attempt(this::editProfile);
-                case 3 -> addressCommands.showMenu();
-                default -> {
-                    return;
-                }
-            }
-        }
+        new Menu(io, "پروفایل کاربری")
+                .item("مشاهده پروفایل", this::viewProfile)
+                .item("ویرایش پروفایل", this::editProfile)
+                .item("مدیریت آدرس‌ها", addressCommands::showMenu)
+                .loop();
     }
 
     private void viewProfile() {

@@ -3,6 +3,7 @@ package org.example.cli;
 import java.util.Arrays;
 import java.util.List;
 import java.util.OptionalInt;
+import org.example.cli.menu.Menu;
 import org.example.model.Category;
 import org.example.model.Product;
 import org.example.service.CategoryService;
@@ -26,23 +27,15 @@ public class ProductManagementCommands {
     }
 
     public void showMenu() {
-        while (true) {
-            int choice = io.chooseOption("مدیریت محصولات و دسته‌بندی‌ها",
-                    List.of("فهرست همه‌ی محصولات", "ایجاد محصول جدید", "ویرایش اطلاعات محصول", "غیرفعال کردن محصول",
-                            "فهرست دسته‌بندی‌ها", "ایجاد دسته‌بندی", "غیرفعال کردن دسته‌بندی"), "بازگشت");
-            switch (choice) {
-                case 1 -> io.attempt(this::listProducts);
-                case 2 -> io.attempt(this::createProduct);
-                case 3 -> io.attempt(this::editProduct);
-                case 4 -> io.attempt(this::deactivateProduct);
-                case 5 -> io.attempt(this::listCategories);
-                case 6 -> io.attempt(this::createCategory);
-                case 7 -> io.attempt(this::deactivateCategory);
-                default -> {
-                    return;
-                }
-            }
-        }
+        new Menu(io, "مدیریت محصولات و دسته‌بندی‌ها")
+                .item("فهرست همه‌ی محصولات", this::listProducts)
+                .item("ایجاد محصول جدید", this::createProduct)
+                .item("ویرایش اطلاعات محصول", this::editProduct)
+                .item("غیرفعال کردن محصول", this::deactivateProduct)
+                .item("فهرست دسته‌بندی‌ها", this::listCategories)
+                .item("ایجاد دسته‌بندی", this::createCategory)
+                .item("غیرفعال کردن دسته‌بندی", this::deactivateCategory)
+                .loop();
     }
 
     private List<Product> listProducts() {

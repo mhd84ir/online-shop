@@ -3,6 +3,7 @@ package org.example.cli;
 import java.util.List;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
+import org.example.cli.menu.Menu;
 import org.example.model.Category;
 import org.example.model.Money;
 import org.example.model.Product;
@@ -38,19 +39,12 @@ public class CatalogCommands {
     }
 
     public void showMenu() {
-        while (true) {
-            int choice = io.chooseOption("فروشگاه",
-                    List.of("فهرست محصولات", "دسته‌بندی‌ها", "جست‌وجوی محصول", "فیلتر و مرتب‌سازی محصولات"), "بازگشت");
-            switch (choice) {
-                case 1 -> io.attempt(() -> showProducts(productCatalog.listActiveProducts()));
-                case 2 -> io.attempt(this::browseCategories);
-                case 3 -> io.attempt(this::search);
-                case 4 -> io.attempt(this::filterAndSort);
-                default -> {
-                    return;
-                }
-            }
-        }
+        new Menu(io, "فروشگاه")
+                .item("فهرست محصولات", () -> showProducts(productCatalog.listActiveProducts()))
+                .item("دسته‌بندی‌ها", this::browseCategories)
+                .item("جست‌وجوی محصول", this::search)
+                .item("فیلتر و مرتب‌سازی محصولات", this::filterAndSort)
+                .loop();
     }
 
     private void showProducts(List<Product> products) {
@@ -138,20 +132,15 @@ public class CatalogCommands {
     }
 
     private void showDetails(Product product) {
-        while (true) {
-            io.title("جزئیات محصول");
-            io.println(ProductView.productDetails(product));
-            int choice = io.chooseOption("عملیات محصول",
-                    List.of("افزودن به سبد خرید", "مشاهده نظرات", "ثبت نظر و امتیاز"), "بازگشت");
-            switch (choice) {
-                case 1 -> io.attempt(() -> addToCart(product));
-                case 2 -> io.attempt(() -> showReviews(product));
-                case 3 -> io.attempt(() -> submitReview(product));
-                default -> {
-                    return;
-                }
-            }
-        }
+        new Menu(io, "عملیات محصول")
+                .beforeEachShow(() -> {
+                    io.title("جزئیات محصول");
+                    io.println(ProductView.productDetails(product));
+                })
+                .item("افزودن به سبد خرید", () -> addToCart(product))
+                .item("مشاهده نظرات", () -> showReviews(product))
+                .item("ثبت نظر و امتیاز", () -> submitReview(product))
+                .loop();
     }
 
     private void addToCart(Product product) {
