@@ -1,0 +1,54 @@
+package org.example;
+
+import org.example.service.AddressService;
+import org.example.service.AuthService;
+import org.example.service.CartService;
+import org.example.service.CategoryService;
+import org.example.service.InventoryService;
+import org.example.service.OrderService;
+import org.example.service.PasswordHasher;
+import org.example.service.PasswordRecoveryService;
+import org.example.service.PaymentGateway;
+import org.example.service.PaymentService;
+import org.example.service.ProductService;
+import org.example.service.ProfileService;
+import org.example.service.ReviewService;
+import org.example.service.SimulatedPaymentGateway;
+import org.example.service.UserService;
+
+/** The wired service objects of the shop. This is the composition root: the only place that knows the implementations. */
+public record ShopServices(
+        UserService users,
+        AuthService auth,
+        PasswordRecoveryService recovery,
+        ProfileService profile,
+        AddressService addresses,
+        CategoryService categories,
+        ProductService products,
+        InventoryService inventory,
+        CartService carts,
+        OrderService orders,
+        PaymentGateway gateway,
+        PaymentService payments,
+        ReviewService reviews) {
+
+    /** Builds every service on top of in-memory storage and the simulated payment gateway. */
+    public static ShopServices inMemory() {
+        UserService users = new UserService(new PasswordHasher());
+        AuthService auth = new AuthService(users);
+        PasswordRecoveryService recovery = new PasswordRecoveryService(users);
+        ProfileService profile = new ProfileService(auth, users);
+        AddressService addresses = new AddressService(auth);
+        CategoryService categories = new CategoryService(auth);
+        ProductService products = new ProductService(auth, categories);
+        InventoryService inventory = new InventoryService(auth, products);
+        CartService carts = new CartService(auth, products);
+        OrderService orders = new OrderService(auth, carts);
+        SimulatedPaymentGateway gateway = new SimulatedPaymentGateway();
+        PaymentService payments = new PaymentService(auth, orders, inventory, gateway);
+        gateway.setResultListener(payments);
+        ReviewService reviews = new ReviewService(auth, products, orders);
+        return new ShopServices(users, auth, recovery, profile, addresses, categories, products, inventory,
+                carts, orders, gateway, payments, reviews);
+    }
+}

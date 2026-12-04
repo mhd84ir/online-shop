@@ -20,7 +20,6 @@ import org.example.service.ProductService;
 import org.example.service.ProfileService;
 import org.example.service.ReviewService;
 import org.example.service.SampleDataLoader;
-import org.example.service.SimulatedPaymentGateway;
 import org.example.service.UserService;
 
 /** A freshly wired shop with the sample data loaded, plus shortcuts for the scenarios the tests need. */
@@ -31,23 +30,22 @@ final class ShopFixture {
     static final String INSUFFICIENT_BALANCE_CARD = "6037991100000000";
     static final String AMOUNT_MISMATCH_CARD = "6037991100009999";
 
+    final ShopServices services = ShopServices.inMemory();
     final PasswordHasher hasher = new PasswordHasher();
-    final UserService users = new UserService(hasher);
-    final AuthService auth = new AuthService(users);
-    final PasswordRecoveryService recovery = new PasswordRecoveryService(users);
-    final ProfileService profile = new ProfileService(auth, users);
-    final AddressService addresses = new AddressService(auth);
-    final CategoryService categories = new CategoryService(auth);
-    final ProductService products = new ProductService(auth, categories);
-    final InventoryService inventory = new InventoryService(auth, products);
-    final CartService carts = new CartService(auth, products);
-    final OrderService orders = new OrderService(auth, carts);
-    final SimulatedPaymentGateway gateway = new SimulatedPaymentGateway();
-    final PaymentService payments = new PaymentService(auth, orders, inventory, gateway);
-    final ReviewService reviews = new ReviewService(auth, products, orders);
+    final UserService users = services.users();
+    final AuthService auth = services.auth();
+    final PasswordRecoveryService recovery = services.recovery();
+    final ProfileService profile = services.profile();
+    final AddressService addresses = services.addresses();
+    final CategoryService categories = services.categories();
+    final ProductService products = services.products();
+    final InventoryService inventory = services.inventory();
+    final CartService carts = services.carts();
+    final OrderService orders = services.orders();
+    final PaymentService payments = services.payments();
+    final ReviewService reviews = services.reviews();
 
     ShopFixture() {
-        gateway.setResultListener(payments);
         new SampleDataLoader(users, auth, addresses, categories, products).load();
     }
 
