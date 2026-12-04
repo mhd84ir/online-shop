@@ -15,19 +15,19 @@ import org.example.repository.OrderRepository;
 /** Order registration for customers, and order management for the manager. */
 public class OrderService {
 
-    private final AuthService authService;
+    private final AccessGuard accessGuard;
     private final CartService cartService;
     private final OrderRepository orders;
 
-    public OrderService(AuthService authService, CartService cartService, OrderRepository orders) {
-        this.authService = authService;
+    public OrderService(AccessGuard accessGuard, CartService cartService, OrderRepository orders) {
+        this.accessGuard = accessGuard;
         this.cartService = cartService;
         this.orders = orders;
     }
 
     /** Turns the cart into an order awaiting payment; the cart is emptied because its content moved to the order. */
     public Order startCheckout(UserSession session) {
-        User customer = authService.requireCustomer(session);
+        User customer = accessGuard.requireCustomer(session);
         Cart cart = cartService.cartOf(customer);
         Order order = Order.createFrom(cart);
         orders.save(order);
@@ -36,7 +36,7 @@ public class OrderService {
     }
 
     public Order selectShippingAddress(UserSession session, String orderId, String addressId) {
-        User customer = authService.requireCustomer(session);
+        User customer = accessGuard.requireCustomer(session);
         Order order = getOrderOf(customer, orderId);
         order.assignShippingAddress(customer.findAddress(addressId).toShippingAddress());
         orders.save(order);
@@ -45,20 +45,20 @@ public class OrderService {
 
     /** The amount to pay as computed by the system; it cannot be changed by the customer. */
     public Money viewFinalAmount(UserSession session, String orderId) {
-        return getOrderOf(authService.requireCustomer(session), orderId).getTotalAmount();
+        return getOrderOf(accessGuard.requireCustomer(session), orderId).getTotalAmount();
     }
 
     public List<Order> listMyOrders(UserSession session) {
-        User customer = authService.requireCustomer(session);
+        User customer = accessGuard.requireCustomer(session);
         return orders.findAll().stream().filter(order -> order.belongsTo(customer.getId())).toList();
     }
 
     public Order viewMyOrder(UserSession session, String orderId) {
-        return getOrderOf(authService.requireCustomer(session), orderId);
+        return getOrderOf(accessGuard.requireCustomer(session), orderId);
     }
 
     public List<Order> listAllOrders(UserSession session) {
-        authService.requireManager(session);
+        accessGuard.requireManager(session);
         return orders.findAll();
     }
 

@@ -12,31 +12,31 @@ public class SampleDataLoader {
     public static final String CUSTOMER_LOGIN = "customer@shop.ir";
     public static final String CUSTOMER_PASSWORD = "Customer1234";
 
-    private final UserService userService;
-    private final AuthService authService;
+    private final AccountRegistration registration;
+    private final Authenticator authenticator;
     private final AddressService addressService;
     private final CategoryService categoryService;
     private final ProductService productService;
     private int imageCounter;
 
-    public SampleDataLoader(UserService userService, AuthService authService, AddressService addressService,
+    public SampleDataLoader(AccountRegistration registration, Authenticator authenticator, AddressService addressService,
                             CategoryService categoryService, ProductService productService) {
-        this.userService = userService;
-        this.authService = authService;
+        this.registration = registration;
+        this.authenticator = authenticator;
         this.addressService = addressService;
         this.categoryService = categoryService;
         this.productService = productService;
     }
 
     public void load() {
-        userService.registerManager(MANAGER_LOGIN, MANAGER_PASSWORD, "مدیر فروشگاه");
-        userService.registerCustomer(CUSTOMER_LOGIN, CUSTOMER_PASSWORD);
+        registration.registerManager(MANAGER_LOGIN, MANAGER_PASSWORD, "مدیر فروشگاه");
+        registration.registerCustomer(CUSTOMER_LOGIN, CUSTOMER_PASSWORD);
         loadCatalog();
         loadCustomerAddress();
     }
 
     private void loadCatalog() {
-        UserSession manager = authService.login(MANAGER_LOGIN, MANAGER_PASSWORD);
+        UserSession manager = authenticator.login(MANAGER_LOGIN, MANAGER_PASSWORD);
         Category laptops = categoryService.createCategory(manager, "لپ‌تاپ");
         Category phones = categoryService.createCategory(manager, "موبایل");
         Category accessories = categoryService.createCategory(manager, "لوازم جانبی");
@@ -53,7 +53,7 @@ public class SampleDataLoader {
         addProduct(manager, "کیبورد لاجیتک K380", "کیبورد بلوتوثی", "لاجیتک", 1_800_000, 12, accessories);
         addDiscontinuedProduct(manager, accessories);
 
-        authService.logout(manager);
+        authenticator.logout(manager);
     }
 
     private void addProduct(UserSession manager, String name, String description, String brand,
@@ -74,9 +74,9 @@ public class SampleDataLoader {
     }
 
     private void loadCustomerAddress() {
-        UserSession customer = authService.login(CUSTOMER_LOGIN, CUSTOMER_PASSWORD);
+        UserSession customer = authenticator.login(CUSTOMER_LOGIN, CUSTOMER_PASSWORD);
         addressService.addAddress(customer, new AddressInput("مشتری نمونه", "09121234567", "ایران", "تهران",
                 "خیابان ولیعصر، پلاک ۱۰", "1234567890", "خانه"));
-        authService.logout(customer);
+        authenticator.logout(customer);
     }
 }

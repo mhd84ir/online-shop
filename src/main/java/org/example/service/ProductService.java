@@ -18,18 +18,18 @@ public class ProductService {
 
     public static final int MAX_SEARCH_TERM_LENGTH = 100;
 
-    private final AuthService authService;
+    private final AccessGuard accessGuard;
     private final CategoryService categoryService;
     private final ProductRepository products;
 
-    public ProductService(AuthService authService, CategoryService categoryService, ProductRepository products) {
-        this.authService = authService;
+    public ProductService(AccessGuard accessGuard, CategoryService categoryService, ProductRepository products) {
+        this.accessGuard = accessGuard;
         this.categoryService = categoryService;
         this.products = products;
     }
 
     public Product createProduct(UserSession session, ProductInput input) {
-        authService.requireManager(session);
+        accessGuard.requireManager(session);
         Category category = findCategoryOfProduct(input.categoryId());
         Product product = new Product(input.name(), input.description(), input.brand(), Money.of(input.price()),
                 input.stockQuantity(), category, input.imageUrls());
@@ -38,7 +38,7 @@ public class ProductService {
     }
 
     public Product updateProduct(UserSession session, String productId, ProductInput input) {
-        User manager = authService.requireManager(session);
+        User manager = accessGuard.requireManager(session);
         Product product = getById(productId);
         Category category = findCategoryOfProduct(input.categoryId());
         product.update(input.name(), input.description(), input.brand(), Money.of(input.price()),
@@ -49,7 +49,7 @@ public class ProductService {
 
     /** Hides the product and makes it unpurchasable; past orders keep their own copy of its data. */
     public Product deactivateProduct(UserSession session, String productId) {
-        authService.requireManager(session);
+        accessGuard.requireManager(session);
         Product product = getById(productId);
         product.deactivate();
         products.save(product);
@@ -58,7 +58,7 @@ public class ProductService {
 
     /** Every product, including inactive ones, for the manager's panel. */
     public List<Product> listAllProducts(UserSession session) {
-        authService.requireManager(session);
+        accessGuard.requireManager(session);
         return products.findAll();
     }
 

@@ -1,4 +1,4 @@
-package org.example.service;
+package org.example.service.impl;
 
 import java.util.Optional;
 import org.example.model.Email;
@@ -8,35 +8,43 @@ import org.example.model.UserRole;
 import org.example.model.exception.NotFoundException;
 import org.example.model.exception.ValidationException;
 import org.example.repository.UserRepository;
+import org.example.service.AccountLookup;
+import org.example.service.AccountMaintenance;
+import org.example.service.AccountRegistration;
+import org.example.service.PasswordHasher;
 
 /** Keeps the registered accounts and enforces the rules of registration and contact uniqueness. */
-public class UserService {
+public class UserServiceImpl implements AccountRegistration, AccountLookup, AccountMaintenance {
 
     private static final int MIN_PASSWORD_LENGTH = 8;
 
     private final PasswordHasher passwordHasher;
     private final UserRepository users;
 
-    public UserService(PasswordHasher passwordHasher, UserRepository users) {
+    public UserServiceImpl(PasswordHasher passwordHasher, UserRepository users) {
         this.passwordHasher = passwordHasher;
         this.users = users;
     }
 
     /** Registers a guest as a customer: format check, duplicate check, password hashing, account creation. */
+    @Override
     public User registerCustomer(String identifier, String rawPassword) {
         return register(identifier, rawPassword, "", UserRole.CUSTOMER);
     }
 
     /** Creates a manager account. Managers are not self-registered; the application bootstrap creates them. */
+    @Override
     public User registerManager(String identifier, String rawPassword, String fullName) {
         return register(identifier, rawPassword, fullName, UserRole.STORE_MANAGER);
     }
 
+    @Override
     public User getById(String userId) {
         return users.findById(userId).orElseThrow(() -> new NotFoundException("کاربر مورد نظر وجود ندارد."));
     }
 
     /** Finds the account that uses the given e-mail or phone number; a malformed value matches nobody. */
+    @Override
     public Optional<User> findByIdentifier(String identifier) {
         if (identifier == null || identifier.isBlank()) {
             return Optional.empty();
@@ -49,11 +57,13 @@ public class UserService {
         }
     }
 
+    @Override
     public boolean isPasswordCorrect(User user, String rawPassword) {
         return passwordHasher.matches(rawPassword, user.getPasswordHash());
     }
 
     /** Applies profile changes; a null argument keeps the current value, a blank one is rejected. */
+    @Override
     public void updateProfile(User user, String fullName, String email, String phone) {
         String newFullName = fullName == null ? user.getFullName() : requireNotBlank(fullName);
         Email newEmail = email == null ? user.getEmail().orElse(null) : Email.of(requireNotBlank(email));
@@ -63,6 +73,7 @@ public class UserService {
         users.save(user);
     }
 
+    @Override
     public void changePassword(User user, String newRawPassword) {
         requireValidPassword(newRawPassword);
         user.changePasswordHash(passwordHasher.hash(newRawPassword));

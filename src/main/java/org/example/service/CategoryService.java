@@ -9,23 +9,23 @@ import org.example.repository.CategoryRepository;
 /** Keeps the product categories and decides which ones customers may see. */
 public class CategoryService {
 
-    private final AuthService authService;
+    private final AccessGuard accessGuard;
     private final CategoryRepository categories;
 
-    public CategoryService(AuthService authService, CategoryRepository categories) {
-        this.authService = authService;
+    public CategoryService(AccessGuard accessGuard, CategoryRepository categories) {
+        this.accessGuard = accessGuard;
         this.categories = categories;
     }
 
     public Category createCategory(UserSession session, String name) {
-        authService.requireManager(session);
+        accessGuard.requireManager(session);
         Category category = new Category(name);
         categories.save(category);
         return category;
     }
 
     public void deactivateCategory(UserSession session, String categoryId) {
-        authService.requireManager(session);
+        accessGuard.requireManager(session);
         Category category = getById(categoryId);
         category.deactivate();
         categories.save(category);
@@ -38,7 +38,7 @@ public class CategoryService {
 
     /** Every category, including inactive ones, for the manager's panel. */
     public List<Category> listAllCategories(UserSession session) {
-        authService.requireManager(session);
+        accessGuard.requireManager(session);
         return categories.findAll();
     }
 

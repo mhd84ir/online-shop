@@ -13,12 +13,12 @@ import org.example.repository.ProductRepository;
 /** Lets the manager see and change stock levels; every change is recorded in the product's history. */
 public class InventoryService {
 
-    private final AuthService authService;
+    private final AccessGuard accessGuard;
     private final ProductService productService;
     private final ProductRepository products;
 
-    public InventoryService(AuthService authService, ProductService productService, ProductRepository products) {
-        this.authService = authService;
+    public InventoryService(AccessGuard accessGuard, ProductService productService, ProductRepository products) {
+        this.accessGuard = accessGuard;
         this.productService = productService;
         this.products = products;
     }
@@ -28,7 +28,7 @@ public class InventoryService {
     }
 
     public Product increaseStock(UserSession session, String productId, int amount) {
-        User manager = authService.requireManager(session);
+        User manager = accessGuard.requireManager(session);
         Product product = productService.getById(productId);
         product.increaseStock(amount, manager.getId());
         products.save(product);
@@ -36,7 +36,7 @@ public class InventoryService {
     }
 
     public Product decreaseStock(UserSession session, String productId, int amount) {
-        User manager = authService.requireManager(session);
+        User manager = accessGuard.requireManager(session);
         Product product = productService.getById(productId);
         product.decreaseStock(amount, manager.getId());
         products.save(product);
@@ -44,7 +44,7 @@ public class InventoryService {
     }
 
     public List<StockChange> getStockHistory(UserSession session, String productId) {
-        authService.requireManager(session);
+        accessGuard.requireManager(session);
         return productService.getById(productId).getStockHistory();
     }
 

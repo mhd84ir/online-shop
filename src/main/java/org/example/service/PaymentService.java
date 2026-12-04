@@ -12,16 +12,16 @@ import org.example.repository.PaymentRepository;
 /** Starts the payment of an order and lets the customer pay it through the gateway. */
 public class PaymentService {
 
-    private final AuthService authService;
+    private final AccessGuard accessGuard;
     private final OrderService orderService;
     private final InventoryService inventoryService;
     private final CardPaymentGateway gateway;
     private final PaymentRepository payments;
     private final OrderRepository orders;
 
-    public PaymentService(AuthService authService, OrderService orderService, InventoryService inventoryService,
+    public PaymentService(AccessGuard accessGuard, OrderService orderService, InventoryService inventoryService,
                           CardPaymentGateway gateway, PaymentRepository payments, OrderRepository orders) {
-        this.authService = authService;
+        this.accessGuard = accessGuard;
         this.orderService = orderService;
         this.inventoryService = inventoryService;
         this.gateway = gateway;
@@ -31,7 +31,7 @@ public class PaymentService {
 
     /** Opens a gateway transaction for the order's system-calculated total; an open attempt is reused. */
     public Payment initiatePayment(UserSession session, String orderId) {
-        User customer = authService.requireCustomer(session);
+        User customer = accessGuard.requireCustomer(session);
         Order order = orderService.getOrderOf(customer, orderId);
         order.ensurePayable();
         inventoryService.ensureStockCovers(order);
@@ -43,7 +43,7 @@ public class PaymentService {
      * {@link PaymentResultHandler}, so the returned attempt already has its final status.
      */
     public Payment payWithCard(UserSession session, String orderId, CardInfo card) {
-        User customer = authService.requireCustomer(session);
+        User customer = accessGuard.requireCustomer(session);
         Order order = orderService.getOrderOf(customer, orderId);
         Payment payment = order.findPendingPayment()
                 .orElseThrow(() -> new BusinessRuleViolationException("ابتدا باید پرداخت سفارش را آغاز کنید."));
