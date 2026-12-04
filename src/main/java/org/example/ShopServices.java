@@ -60,7 +60,8 @@ public record ShopServices(
         SimulatedPaymentGateway gateway = new SimulatedPaymentGateway();
         InMemoryPaymentRepository paymentRepository = new InMemoryPaymentRepository();
         PaymentService payments = new PaymentService(auth, orders, inventory, gateway, paymentRepository, orderRepository);
-        PaymentResultHandler paymentResults = new PaymentResultHandler(paymentRepository, orderRepository, inventory);
+        PaymentResultHandler paymentResults = new PaymentResultHandler(paymentRepository, orderRepository, inventory,
+                PaymentResultHandler.standardChecks());
         gateway.setResultListener(paymentResults);
         ReviewService reviews = new ReviewService(auth, products, orders, productRepository);
         return new ShopServices(users, auth, recovery, profile, addresses, categories, products, inventory,
