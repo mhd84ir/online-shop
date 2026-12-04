@@ -19,3 +19,15 @@
   \draw[cNavy,fill=white,thin] ($(#1.north east)+(-0.62,-0.16)$) rectangle ++(0.42,-0.3);
   \draw[cNavy,fill=white,thin] ($(#1.north east)+(-0.68,-0.22)$) rectangle ++(0.16,-0.08);
   \draw[cNavy,fill=white,thin] ($(#1.north east)+(-0.68,-0.36)$) rectangle ++(0.16,-0.08);}
+
+% UML object diagrams: instance specifications "name : Class" with attribute values, and plain links
+\tikzset{
+  uobj/.style={draw=cNavy,thick,rectangle split,rectangle split parts=2,rectangle split part fill={cSRP!10,white},
+    rectangle split part align={center,left},align=left,inner xsep=3.5pt,inner ysep=2.2pt,
+    font=\sffamily\fontsize{6.4}{7.6}\selectfont},
+  role/.style={font=\sffamily\fontsize{5.8}{6.6}\selectfont\itshape,fill=white,inner sep=0.6pt},
+}
+\newcommand{\umlobj}[4]{\node[uobj] (#1) at (#2) {\underline{\lr{\sffamily\textbf{#3}}}\nodepart{two}#4};}
+% Persian text inside a Latin node needs the Arabic-script font of the document (\titlefont)
+\newcommand{\pv}[1]{{\titlefont\RLE{#1}}}
+\newcommand{\at}[2]{\lr{\sffamily #1 = #2}}
