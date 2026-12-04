@@ -5,7 +5,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.stream.Collectors;
 import org.example.model.Address;
 import org.example.model.Cart;
@@ -29,12 +28,6 @@ import org.example.model.UserRole;
 public final class ViewFormatter {
 
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-    private static final Map<String, String> ORDERING_LABELS = Map.of(
-            "cheapest", "ارزان‌ترین",
-            "most-expensive", "گران‌ترین",
-            "newest", "جدیدترین",
-            "most-popular", "محبوب‌ترین",
-            "highest-rated", "بیشترین امتیاز");
 
     private ViewFormatter() {
     }
@@ -52,38 +45,23 @@ public final class ViewFormatter {
     }
 
     public static String orderStatus(OrderStatus status) {
-        return switch (status) {
-            case PENDING_PAYMENT -> "در انتظار پرداخت";
-            case PAID -> "پرداخت شده";
-        };
+        return Labels.of(status);
     }
 
     public static String paymentStatus(PaymentStatus status) {
-        return switch (status) {
-            case PENDING -> "در حال پرداخت";
-            case SUCCESSFUL -> "موفق";
-            case FAILED -> "ناموفق";
-        };
+        return Labels.of(status);
     }
 
     public static String role(UserRole role) {
-        return switch (role) {
-            case CUSTOMER -> "مشتری";
-            case STORE_MANAGER -> "مدیر فروشگاه";
-        };
+        return Labels.of(role);
     }
 
-    /** The label of an ordering; an ordering without a known label is shown by its key. */
     public static String orderingLabel(ProductOrdering ordering) {
-        return ORDERING_LABELS.getOrDefault(ordering.key(), ordering.key());
+        return Labels.of(ordering);
     }
 
     public static String stockReason(StockChangeReason reason) {
-        return switch (reason) {
-            case MANUAL_INCREASE -> "افزایش توسط مدیر";
-            case MANUAL_DECREASE -> "کاهش توسط مدیر";
-            case ORDER_PAID -> "فروش (پرداخت سفارش)";
-        };
+        return Labels.of(reason);
     }
 
     public static String productLine(Product product) {
