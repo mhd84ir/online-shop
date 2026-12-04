@@ -57,9 +57,7 @@ public class ProductCatalogService implements ProductCatalog, ProductLookup {
 
     @Override
     public List<Product> filterProducts(ProductFilter filter) {
-        if (filter.categoryId() != null) {
-            categories.getById(filter.categoryId());
-        }
+        filter.requireValidReferences(categories::getById);
         return listActiveProducts().stream().filter(filter::matches).toList();
     }
 
