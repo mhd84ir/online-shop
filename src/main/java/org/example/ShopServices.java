@@ -1,5 +1,6 @@
 package org.example;
 
+import org.example.repository.memory.InMemoryRecoveryTokenRepository;
 import org.example.repository.memory.InMemorySessionRepository;
 import org.example.repository.memory.InMemoryUserRepository;
 import org.example.service.AddressService;
@@ -36,11 +37,12 @@ public record ShopServices(
 
     /** Builds every service on top of in-memory storage and the simulated payment gateway. */
     public static ShopServices inMemory() {
-        UserService users = new UserService(new PasswordHasher(), new InMemoryUserRepository());
+        InMemoryUserRepository userRepository = new InMemoryUserRepository();
+        UserService users = new UserService(new PasswordHasher(), userRepository);
         AuthService auth = new AuthService(users, new InMemorySessionRepository());
-        PasswordRecoveryService recovery = new PasswordRecoveryService(users);
+        PasswordRecoveryService recovery = new PasswordRecoveryService(users, new InMemoryRecoveryTokenRepository());
         ProfileService profile = new ProfileService(auth, users);
-        AddressService addresses = new AddressService(auth);
+        AddressService addresses = new AddressService(auth, userRepository);
         CategoryService categories = new CategoryService(auth);
         ProductService products = new ProductService(auth, categories);
         InventoryService inventory = new InventoryService(auth, products);
