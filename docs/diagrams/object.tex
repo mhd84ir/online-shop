@@ -1,0 +1,43 @@
+% UML object diagram: the shop after the scenario of ObjectDiagramScenarioTest.
+% Ids are shortened (c1, p1); a value that repeats an id (customerId, productId) is a reference by value, not a link.
+\begin{tikzpicture}[>=Stealth]
+\umlobj{customer}{-12,0}{customer : User}{%
+  \at{id}{"c1"}\\ \at{email}{"customer@shop.ir"}\\ \at{phone}{null}\\ \at{role}{CUSTOMER}\\ \at{active}{true}}
+\umlobj{home}{-12,-3.9}{home : Address}{%
+  \at{title}{"\pv{خانه}"}\\ \at{recipientName}{"\pv{مشتری نمونه}"}\\ \at{city}{"\pv{تهران}"}\\ \at{defaultAddress}{true}}
+\umlobj{cart}{-12,-7.4}{cart : Cart}{%
+  \at{ownerId}{"c1"}\\ \at{items}{[\,]}\\ \lr{\sffamily\itshape (emptied when the order was placed)}}
+\umlobj{review}{-6,0}{review : Review}{%
+  \at{text}{"\pv{بسیار راحت}"}\\ \at{createdAt}{2026-12-04 10:15}}
+\umlobj{rating}{-6,-3.4}{five : Rating}{\at{value}{5}}
+\umlobj{mouse}{0,0}{mouse : Product}{%
+  \at{id}{"p1"}\\ \at{name}{"\pv{ماوس لاجیتک} MX Master 3S"}\\ \at{brand}{"\pv{لاجیتک}"}\\ \at{price}{4 900 000}\\
+  \at{soldCount}{2}\\ \at{active}{true}}
+\umlobj{category}{0,-4.4}{accessories : Category}{\at{name}{"\pv{لوازم جانبی}"}\\ \at{active}{true}}
+\umlobj{ledger}{6,0}{ledger : StockLedger}{\at{productId}{"p1"}\\ \at{quantity}{18}}
+\umlobj{change}{12,0}{sale : StockChange}{%
+  \at{oldQuantity}{20}\\ \at{newQuantity}{18}\\ \at{reason}{ORDER\_PAID}}
+\umlobj{order}{0,-9.2}{order : Order}{%
+  \at{customerId}{"c1"}\\ \at{status}{PAID}\\ \at{totalAmount}{9 800 000}}
+\umlobj{line}{-6.4,-9.2}{line : OrderItem}{%
+  \at{productId}{"p1"}\\ \at{productName}{"\pv{ماوس لاجیتک} MX Master 3S"}\\ \at{unitPrice}{4 900 000}\\ \at{quantity}{2}}
+\umlobj{try1}{6.4,-9.2}{attempt1 : Payment}{%
+  \at{status}{FAILED}\\ \at{amount}{9 800 000}\\ \at{failureReason}{"\pv{موجودی کارت کافی نیست.}"}}
+\umlobj{ship}{-2.6,-13.0}{ship : ShippingAddress}{%
+  \at{recipientName}{"\pv{مشتری نمونه}"}\\ \at{city}{"\pv{تهران}"}\\ \at{postalCode}{"1234567890"}}
+\umlobj{try2}{6.4,-13.0}{attempt2 : Payment}{%
+  \at{status}{SUCCESSFUL}\\ \at{amount}{9 800 000}\\ \at{completedAt}{2026-12-04 10:12}}
+\begin{scope}[on background layer]
+\draw[thick,cNavy] (customer) -- node[role,right]{addresses} (home);
+\draw[thick,cNavy] (review) -- node[role,above]{author} (customer);
+\draw[thick,cNavy] (review) -- node[role,right]{rating} (rating);
+\draw[thick,cNavy] (mouse) -- node[role,above]{reviews} (review);
+\draw[thick,cNavy] (mouse) -- node[role,right]{category} (category);
+\draw[thick,cNavy] (mouse) -- node[role,above]{stock} (ledger);
+\draw[thick,cNavy] (ledger) -- node[role,above]{history} (change);
+\draw[thick,cNavy] (order) -- node[role,above]{items} (line);
+\draw[thick,cNavy] (order) -- node[role,above]{payments} (try1);
+\draw[thick,cNavy] (order) -- node[role,right]{shippingAddress} (ship);
+\draw[thick,cNavy] (order) -- node[role,below right,pos=0.6]{payments} (try2);
+\end{scope}
+\end{tikzpicture}
