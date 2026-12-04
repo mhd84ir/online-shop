@@ -1,6 +1,7 @@
 package org.example;
 
 import java.util.List;
+import org.example.model.StandardProductOrdering;
 import org.example.repository.UserRepository;
 import org.example.repository.memory.InMemoryCartRepository;
 import org.example.repository.memory.InMemoryCategoryRepository;
@@ -82,7 +83,7 @@ public record ShopServices(
         AddressService addresses = new AddressServiceImpl(auth, userRepository);
         CategoryServiceImpl categories = new CategoryServiceImpl(auth, new InMemoryCategoryRepository());
         InMemoryProductRepository productRepository = new InMemoryProductRepository();
-        ProductCatalogService catalog = new ProductCatalogService(categories, productRepository);
+        ProductCatalogService catalog = new ProductCatalogService(categories, productRepository, StandardProductOrdering.all());
         ProductAdministration productAdmin =
                 new ProductAdministrationService(auth, categories, catalog, productRepository);
         InventoryServiceImpl inventory = new InventoryServiceImpl(auth, catalog, productRepository);

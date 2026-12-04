@@ -3,7 +3,7 @@ package org.example.service;
 import java.util.List;
 import org.example.model.Product;
 import org.example.model.ProductFilter;
-import org.example.model.ProductSortOption;
+import org.example.model.ProductOrdering;
 
 /** Browsing the catalog: what customers and guests may see. Inactive products never appear. */
 public interface ProductCatalog {
@@ -19,5 +19,9 @@ public interface ProductCatalog {
 
     List<Product> filterProducts(ProductFilter filter);
 
-    List<Product> sortProducts(List<Product> products, ProductSortOption option);
+    /** Orders the products; only an ordering from {@link #availableOrderings()} is accepted. */
+    List<Product> sortProducts(List<Product> products, ProductOrdering ordering);
+
+    /** The orderings a customer may choose from. */
+    List<ProductOrdering> availableOrderings();
 }
