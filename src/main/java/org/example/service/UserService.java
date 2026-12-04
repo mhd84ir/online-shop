@@ -1,7 +1,5 @@
 package org.example.service;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.Optional;
 import org.example.model.Email;
 import org.example.model.PhoneNumber;
@@ -9,17 +7,19 @@ import org.example.model.User;
 import org.example.model.UserRole;
 import org.example.model.exception.NotFoundException;
 import org.example.model.exception.ValidationException;
+import org.example.repository.UserRepository;
 
 /** Keeps the registered accounts and enforces the rules of registration and contact uniqueness. */
 public class UserService {
 
     private static final int MIN_PASSWORD_LENGTH = 8;
 
-    private final Map<String, User> usersById = new LinkedHashMap<>();
     private final PasswordHasher passwordHasher;
+    private final UserRepository users;
 
-    public UserService(PasswordHasher passwordHasher) {
+    public UserService(PasswordHasher passwordHasher, UserRepository users) {
         this.passwordHasher = passwordHasher;
+        this.users = users;
     }
 
     /** Registers a guest as a customer: format check, duplicate check, password hashing, account creation. */
@@ -33,11 +33,7 @@ public class UserService {
     }
 
     public User getById(String userId) {
-        User user = usersById.get(userId);
-        if (user == null) {
-            throw new NotFoundException("کاربر مورد نظر وجود ندارد.");
-        }
-        return user;
+        return users.findById(userId).orElseThrow(() -> new NotFoundException("کاربر مورد نظر وجود ندارد."));
     }
 
     /** Finds the account that uses the given e-mail or phone number; a malformed value matches nobody. */
@@ -47,7 +43,7 @@ public class UserService {
         }
         try {
             ContactPoint contact = ContactPoint.parse(identifier);
-            return usersById.values().stream().filter(contact::isUsedBy).findFirst();
+            return users.findAll().stream().filter(contact::isUsedBy).findFirst();
         } catch (ValidationException e) {
             return Optional.empty();
         }
@@ -64,11 +60,13 @@ public class UserService {
         PhoneNumber newPhone = phone == null ? user.getPhone().orElse(null) : PhoneNumber.of(requireNotBlank(phone));
         ensureNotUsedByAnotherUser(user, newEmail, newPhone);
         user.updateProfile(newFullName, newEmail, newPhone);
+        users.save(user);
     }
 
     public void changePassword(User user, String newRawPassword) {
         requireValidPassword(newRawPassword);
         user.changePasswordHash(passwordHasher.hash(newRawPassword));
+        users.save(user);
     }
 
     private User register(String identifier, String rawPassword, String fullName, UserRole role) {
@@ -76,12 +74,12 @@ public class UserService {
         requireValidPassword(rawPassword);
         ensureNotUsedByAnotherUser(null, contact.email(), contact.phone());
         User user = new User(fullName, contact.email(), contact.phone(), passwordHasher.hash(rawPassword), role);
-        usersById.put(user.getId(), user);
+        users.save(user);
         return user;
     }
 
     private void ensureNotUsedByAnotherUser(User self, Email email, PhoneNumber phone) {
-        for (User other : usersById.values()) {
+        for (User other : users.findAll()) {
             if (other == self) {
                 continue;
             }
