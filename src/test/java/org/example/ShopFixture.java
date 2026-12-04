@@ -15,6 +15,7 @@ import org.example.service.InventoryService;
 import org.example.service.OrderService;
 import org.example.service.PasswordHasher;
 import org.example.service.PasswordRecoveryService;
+import org.example.service.PaymentResultHandler;
 import org.example.service.PaymentService;
 import org.example.service.ProductService;
 import org.example.service.ProfileService;
@@ -43,6 +44,7 @@ final class ShopFixture {
     final CartService carts = services.carts();
     final OrderService orders = services.orders();
     final PaymentService payments = services.payments();
+    final PaymentResultHandler paymentResults = services.paymentResults();
     final ReviewService reviews = services.reviews();
 
     ShopFixture() {

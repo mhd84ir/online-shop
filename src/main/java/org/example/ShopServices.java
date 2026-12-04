@@ -17,6 +17,7 @@ import org.example.service.OrderService;
 import org.example.service.PasswordHasher;
 import org.example.service.PasswordRecoveryService;
 import org.example.service.PaymentGateway;
+import org.example.service.PaymentResultHandler;
 import org.example.service.PaymentService;
 import org.example.service.ProductService;
 import org.example.service.ProfileService;
@@ -38,6 +39,7 @@ public record ShopServices(
         OrderService orders,
         PaymentGateway gateway,
         PaymentService payments,
+        PaymentResultHandler paymentResults,
         ReviewService reviews) {
 
     /** Builds every service on top of in-memory storage and the simulated payment gateway. */
@@ -56,10 +58,12 @@ public record ShopServices(
         InMemoryOrderRepository orderRepository = new InMemoryOrderRepository();
         OrderService orders = new OrderService(auth, carts, orderRepository);
         SimulatedPaymentGateway gateway = new SimulatedPaymentGateway();
-        PaymentService payments = new PaymentService(auth, orders, inventory, gateway, new InMemoryPaymentRepository(), orderRepository);
-        gateway.setResultListener(payments);
+        InMemoryPaymentRepository paymentRepository = new InMemoryPaymentRepository();
+        PaymentService payments = new PaymentService(auth, orders, inventory, gateway, paymentRepository, orderRepository);
+        PaymentResultHandler paymentResults = new PaymentResultHandler(paymentRepository, orderRepository, inventory);
+        gateway.setResultListener(paymentResults);
         ReviewService reviews = new ReviewService(auth, products, orders, productRepository);
         return new ShopServices(users, auth, recovery, profile, addresses, categories, products, inventory,
-                carts, orders, gateway, payments, reviews);
+                carts, orders, gateway, payments, paymentResults, reviews);
     }
 }
