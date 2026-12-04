@@ -20,12 +20,12 @@ public class PaymentService implements PaymentResultListener {
     private final AuthService authService;
     private final OrderService orderService;
     private final InventoryService inventoryService;
-    private final PaymentGateway gateway;
+    private final CardPaymentGateway gateway;
     private final PaymentRepository payments;
     private final OrderRepository orders;
 
     public PaymentService(AuthService authService, OrderService orderService, InventoryService inventoryService,
-                          PaymentGateway gateway, PaymentRepository payments, OrderRepository orders) {
+                          CardPaymentGateway gateway, PaymentRepository payments, OrderRepository orders) {
         this.authService = authService;
         this.orderService = orderService;
         this.inventoryService = inventoryService;
