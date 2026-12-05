@@ -1,0 +1,100 @@
+package org.example;
+
+import java.util.List;
+import org.example.model.Address;
+import org.example.model.CardInfo;
+import org.example.model.Order;
+import org.example.model.Product;
+import org.example.model.UserSession;
+import org.example.service.AddressInput;
+import org.example.service.AddressService;
+import org.example.service.AuthService;
+import org.example.service.CartService;
+import org.example.service.CategoryService;
+import org.example.service.InventoryService;
+import org.example.service.OrderService;
+import org.example.service.PasswordHasher;
+import org.example.service.PasswordRecoveryService;
+import org.example.service.PaymentService;
+import org.example.service.ProductService;
+import org.example.service.ProfileService;
+import org.example.service.ReviewService;
+import org.example.service.SampleDataLoader;
+import org.example.service.SimulatedPaymentGateway;
+import org.example.service.UserService;
+
+/** A freshly wired shop with the sample data loaded, plus shortcuts for the scenarios the tests need. */
+final class ShopFixture {
+
+    static final String CUSTOMER_PASSWORD = "Secret123";
+    static final String SUCCESSFUL_CARD = "6037991112345678";
+    static final String INSUFFICIENT_BALANCE_CARD = "6037991100000000";
+    static final String AMOUNT_MISMATCH_CARD = "6037991100009999";
+
+    final PasswordHasher hasher = new PasswordHasher();
+    final UserService users = new UserService(hasher);
+    final AuthService auth = new AuthService(users);
+    final PasswordRecoveryService recovery = new PasswordRecoveryService(users);
+    final ProfileService profile = new ProfileService(auth, users);
+    final AddressService addresses = new AddressService(auth);
+    final CategoryService categories = new CategoryService(auth);
+    final ProductService products = new ProductService(auth, categories);
+    final InventoryService inventory = new InventoryService(auth, products);
+    final CartService carts = new CartService(auth, products);
+    final OrderService orders = new OrderService(auth, carts);
+    final SimulatedPaymentGateway gateway = new SimulatedPaymentGateway();
+    final PaymentService payments = new PaymentService(auth, orders, inventory, gateway);
+    final ReviewService reviews = new ReviewService(auth, products, orders);
+
+    ShopFixture() {
+        gateway.setResultListener(payments);
+        new SampleDataLoader(users, auth, addresses, categories, products).load();
+    }
+
+    UserSession managerSession() {
+        return auth.login(SampleDataLoader.MANAGER_LOGIN, SampleDataLoader.MANAGER_PASSWORD);
+    }
+
+    /** Registers a new customer, logs in and gives the customer one address. */
+    UserSession customerWithAddress(String identifier) {
+        UserSession session = customer(identifier);
+        addresses.addAddress(session, validAddress());
+        return session;
+    }
+
+    UserSession customer(String identifier) {
+        users.registerCustomer(identifier, CUSTOMER_PASSWORD);
+        return auth.login(identifier, CUSTOMER_PASSWORD);
+    }
+
+    static AddressInput validAddress() {
+        return new AddressInput("Ali", "09121112233", "ایران", "تهران", "ولیعصر", "1234567890", "خانه");
+    }
+
+    Product productNamed(String fragment) {
+        return products.searchProducts(fragment).get(0);
+    }
+
+    Address firstAddress(UserSession session) {
+        return addresses.listAddresses(session).get(0);
+    }
+
+    /** Puts the products in the cart, starts checkout and selects the customer's first address. */
+    Order pendingOrder(UserSession session, Product product, int quantity) {
+        carts.addToCart(session, product.getId(), quantity);
+        Order order = orders.startCheckout(session);
+        orders.selectShippingAddress(session, order.getId(), firstAddress(session).getId());
+        return order;
+    }
+
+    Order paidOrder(UserSession session, Product product, int quantity) {
+        Order order = pendingOrder(session, product, quantity);
+        payments.initiatePayment(session, order.getId());
+        payments.payWithCard(session, order.getId(), CardInfo.of(SUCCESSFUL_CARD));
+        return order;
+    }
+
+    List<Product> activeProducts() {
+        return products.listActiveProducts();
+    }
+}
