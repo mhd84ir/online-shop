@@ -1,0 +1,54 @@
+\subsection{اصل باز و بسته (\en{OCP})}\label{sec:solid-ocp}
+
+یک کلاس باید برای افزودن رفتار تازه باز باشد و برای ویرایش، بسته. در فاز اول افزودن هر شرط فیلتر، ترتیب مرتب‌سازی یا بررسی پرداخت یعنی ویرایش یک کلاس موجود. برای نمونه، \code{ProductFilter} یک \code{record} با شش فیلد ثابت بود:
+
+\begin{minipage}{\linewidth}\begin{LTR}
+\begin{lstlisting}[style=jv]
+// phase 1: a seventh condition means a new field, a new constructor argument and a new line here
+public boolean matches(Product product) {
+    return (categoryId == null || product.getCategory().getId().equals(categoryId))
+            && (minPrice == null || product.getPrice().compareTo(minPrice) >= 0)
+            && (maxPrice == null || product.getPrice().compareTo(maxPrice) <= 0)
+            && (brand == null || brand.isBlank() || brand.trim().equalsIgnoreCase(product.getBrand()))
+            && (minRating == null || product.getAverageRating() >= minRating.value())
+            && (!onlyAvailable || product.isAvailable());
+}
+
+// phase 2: ProductFilter keeps a list of criteria; a new condition is a new class
+@FunctionalInterface
+public interface ProductCriterion { boolean matches(Product product); }
+\end{lstlisting}
+\end{LTR}\end{minipage}
+
+برای چهار جای دیگر هم همین کار انجام شد. جدول زیر می‌گوید برای هر توسعه چه باید نوشت، چه چیزی بدون تغییر می‌ماند و کدام آزمون این را نشان می‌دهد.
+
+\begin{captbl}{نقطه‌های توسعه و آزمونی که باز بودنشان را نشان می‌دهد}
+\small\setlength{\tabcolsep}{6pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedleft\arraybackslash}p{2.3cm} >{\raggedleft\arraybackslash}p{3.4cm} >{\raggedleft\arraybackslash}p{3.7cm} X@{}}
+\toprule
+\rowcolor{cNavy!10}\textbf{توسعه} & \textbf{چه نوشته می‌شود} & \textbf{بدون تغییر} & \textbf{آزمون}\\
+\midrule
+شرط فیلتر محصول & پیاده‌سازی \code{ProductCriterion} & \code{ProductFilter} & \code{CatalogExtensibilityTest}\newline شرط قیمت با یک لامبدا\\
+ترتیب مرتب‌سازی & پیاده‌سازی \code{ProductOrdering} & \code{ProductCatalogService} & \code{CatalogExtensibilityTest}\newline ترتیب دلخواه ثبت و اعمال می‌شود\\
+بررسی نتیجه‌ی پرداخت & پیاده‌سازی \code{PaymentCheck} & \code{PaymentResultHandler} & \code{PaymentExtensibilityTest}\newline بررسی اضافه پرداخت را رد می‌کند\\
+درگاه پرداخت & زیرکلاس \code{AbstractPaymentGateway} با \code{decide} & \code{PaymentServiceImpl} & \code{PaymentExtensibilityTest}\newline درگاه دیگر جای درگاه شبیه‌سازی می‌نشیند\\
+منوی نقش & پیاده‌سازی \code{RoleMenu} & \code{ShopCli} & ساختاری: \code{ShopCli} فقط فهرست \code{RoleMenu} می‌گیرد؛ \code{MenuTest} رفتار \code{Menu} را می‌سنجد\\
+برچسب فارسی & یک خط در \code{labels.properties} & کد کنسول & \code{LabelsTest}\\
+\bottomrule
+\end{tabularx}
+\end{captbl}
+
+نمونه‌ای از آزمون‌ها که نشان می‌دهد توسعه بدون تغییر کلاس‌های موجود ممکن است: یک بررسی اضافه، فقط با یک لامبدا، پرداخت را رد می‌کند.
+
+\begin{minipage}{\linewidth}\begin{LTR}
+\begin{lstlisting}[style=jv]
+List<PaymentCheck> checks = new ArrayList<>(PaymentResultHandler.standardChecks());
+checks.add((payment, order, result) -> Optional.of("blocked by an extra rule"));
+ShopFixture shop = new ShopFixture(ShopServices.inMemory(new InstantApprovalGateway(), checks));
+// ... pay with a valid card ...
+assertEquals(PaymentStatus.FAILED, payment.getStatus());
+assertEquals("blocked by an extra rule", payment.getFailureReason());
+\end{lstlisting}
+\end{LTR}\end{minipage}
+
+یک دقت لازم است: «بسته بودن» به معنای نگرفتن ورودی نیست. هر نقطه‌ی توسعه جایی است که ما از پیش دیده‌ایم، و فهرست ترتیب‌های مجاز یا بررسی‌ها از بیرون، توسط \code{ShopServices}، داده می‌شود. توسعه‌ای که بیرون از این نقطه‌ها باشد هنوز به ویرایش کد نیاز دارد.

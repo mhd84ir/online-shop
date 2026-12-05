@@ -1,7 +1,7 @@
 package org.example.cli;
 
-import java.util.List;
 import java.util.OptionalInt;
+import org.example.cli.menu.Menu;
 import org.example.model.Cart;
 import org.example.model.CartItem;
 import org.example.service.CartService;
@@ -22,24 +22,16 @@ public class CartCommands {
     }
 
     public void showMenu() {
-        while (true) {
-            io.attempt(() -> {
-                io.title("سبد خرید");
-                io.println(ViewFormatter.cart(cartService.viewCart(state.get())));
-            });
-            int choice = io.chooseOption("عملیات سبد خرید",
-                    List.of("تغییر تعداد یک محصول", "حذف یک محصول", "خالی کردن سبد خرید", "شروع فرایند خرید و ثبت سفارش"),
-                    "بازگشت");
-            switch (choice) {
-                case 1 -> io.attempt(this::changeQuantity);
-                case 2 -> io.attempt(this::removeProduct);
-                case 3 -> io.attempt(this::clearCart);
-                case 4 -> io.attempt(orderCommands::checkout);
-                default -> {
-                    return;
-                }
-            }
-        }
+        new Menu(io, "عملیات سبد خرید")
+                .beforeEachShow(() -> {
+                    io.title("سبد خرید");
+                    io.println(CartView.cart(cartService.viewCart(state.get())));
+                })
+                .item("تغییر تعداد یک محصول", this::changeQuantity)
+                .item("حذف یک محصول", this::removeProduct)
+                .item("خالی کردن سبد خرید", this::clearCart)
+                .item("شروع فرایند خرید و ثبت سفارش", orderCommands::checkout)
+                .loop();
     }
 
     private CartItem pickItem(String prompt) {

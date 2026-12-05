@@ -1,0 +1,24 @@
+\section{بازطراحی بر اساس اصول \en{SOLID}}\label{sec:solid}
+
+کد فاز اول درست کار می‌کرد، ولی چند کلاس بزرگ چند کار را با هم انجام می‌دادند و سرویس‌ها مستقیم به کلاس‌های هم وابسته بودند. در این فاز کد را در گام‌های کوچک بازطراحی کردیم و پس از هر گام آزمون‌ها اجرا شد. پیش از شروع، رفتار برنامه با آزمون‌هایی ثبت شد که قاعده‌های حساب کاربری، کاتالوگ، سبد، سفارش، پرداخت، مدیریت و نظرها را می‌سنجند؛ هر گام باید این آزمون‌ها را سبز نگه می‌داشت.
+
+\begin{captbl}{خلاصه‌ی تغییرها برای هر اصل}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedleft\arraybackslash}p{1.5cm} X X@{}}
+\toprule
+\rowcolor{cNavy!10}\textbf{اصل} & \textbf{مشکل در فاز اول} & \textbf{تغییر}\\
+\midrule
+\pb{SRP}{SRP} & سرویس پرداخت هم پرداخت را اجرا می‌کرد، هم نتیجه را وارسی می‌کرد، هم داده نگه می‌داشت؛ \code{Product} حساب موجودی و جست‌وجو را هم داشت؛ \code{ViewFormatter} و \code{ShopCli} همه‌ی متن‌سازی و منوها را در خود داشتند & هر کار در کلاس خودش: \code{PaymentResultHandler}، \code{StockLedger}، نماهای جدا، \code{Menu} و منوی هر نقش، و ذخیره‌سازی در \code{Repository}ها\\
+\pb{OCP}{OCP} & شرط‌های فیلتر، ترتیب‌ها و بررسی‌های پرداخت درون کلاس‌هایی ثابت بود؛ هر مورد تازه یعنی ویرایش آن کلاس‌ها & نقطه‌های توسعه: \code{ProductCriterion}، \code{ProductOrdering}، \code{PaymentCheck}، \code{RoleMenu}؛ مورد تازه یک کلاس تازه است\\
+\pb{LSP}{LSP} & قرارداد درگاه پرداخت جایی نوشته نبود و فقط یک درگاه وجود داشت & قرارداد صریح در \code{AbstractPaymentGateway}، آزمون قرارداد برای هر درگاه، و درگاه دوم برای اثبات جایگزینی\\
+\pb{ISP}{ISP} & هر سرویس برای یک کار کوچک به همه‌ی سرویس دیگر وابسته بود & \factRoleInterfaces\ واسط نقش‌محور در \code{service}؛ هر مصرف‌کننده فقط عملیات لازم را می‌بیند\\
+\pb{DIP}{DIP} & سرویس‌ها کلاس سرویس‌های دیگر را می‌شناختند و بیشتر آن‌ها \code{HashMap} خودشان را می‌ساختند & سرویس‌ها فقط به واسط‌ها وابسته‌اند، ذخیره‌سازی پشت \code{Repository} است و \code{ShopServices} همه را وصل می‌کند\\
+\bottomrule
+\end{tabularx}
+\end{captbl}
+
+\input{sections/solid_srp}
+\input{sections/solid_ocp}
+\input{sections/solid_lsp}
+\input{sections/solid_isp}
+\input{sections/solid_dip}

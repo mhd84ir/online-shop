@@ -1,5 +1,34 @@
+# Maven / Java build output
 target/
+out/
+*.class
+*.jar
+*.log
+hs_err_pid*
+
+# IDEs and editors
 .idea/
 *.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Operating system files
 .DS_Store
-out/
+Thumbs.db
+
+# Python helpers (docs/tools)
+__pycache__/
+*.pyc
+
+# LaTeX build files of the design document (the finished PDF is kept)
+docs/*.aux
+docs/*.log
+docs/*.out
+docs/*.toc
+docs/*.lof
+docs/*.xdv
+docs/*.synctex.gz
+docs/*.fls
+docs/*.fdb_latexmk

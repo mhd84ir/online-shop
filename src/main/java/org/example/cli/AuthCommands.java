@@ -1,26 +1,26 @@
 package org.example.cli;
 
 import org.example.model.UserSession;
-import org.example.service.AuthService;
+import org.example.service.AccountRegistration;
+import org.example.service.Authenticator;
 import org.example.service.PasswordRecoveryService;
 import org.example.service.RecoveryMessage;
-import org.example.service.UserService;
 
 /** Registration, login, logout and password recovery screens. */
 public class AuthCommands {
 
     private final ConsoleIO io;
     private final SessionState state;
-    private final UserService userService;
-    private final AuthService authService;
+    private final AccountRegistration registration;
+    private final Authenticator authenticator;
     private final PasswordRecoveryService recoveryService;
 
-    public AuthCommands(ConsoleIO io, SessionState state, UserService userService,
-                        AuthService authService, PasswordRecoveryService recoveryService) {
+    public AuthCommands(ConsoleIO io, SessionState state, AccountRegistration registration,
+                        Authenticator authenticator, PasswordRecoveryService recoveryService) {
         this.io = io;
         this.state = state;
-        this.userService = userService;
-        this.authService = authService;
+        this.registration = registration;
+        this.authenticator = authenticator;
         this.recoveryService = recoveryService;
     }
 
@@ -29,7 +29,7 @@ public class AuthCommands {
         String identifier = io.readLine("ایمیل یا شماره موبایل");
         String password = io.readLine("رمز عبور");
         io.attempt(() -> {
-            userService.registerCustomer(identifier, password);
+            registration.registerCustomer(identifier, password);
             io.success("ثبت‌نام با موفقیت انجام شد؛ اکنون می‌توانید وارد حساب خود شوید.");
         });
     }
@@ -39,14 +39,14 @@ public class AuthCommands {
         String identifier = io.readLine("ایمیل یا شماره موبایل");
         String password = io.readLine("رمز عبور");
         io.attempt(() -> {
-            UserSession session = authService.login(identifier, password);
+            UserSession session = authenticator.login(identifier, password);
             state.login(session);
-            io.success("با موفقیت وارد شدید (" + ViewFormatter.role(session.getRole()) + ").");
+            io.success("با موفقیت وارد شدید (" + Labels.of(session.getRole()) + ").");
         });
     }
 
     public void logout() {
-        authService.logout(state.get());
+        authenticator.logout(state.get());
         state.logout();
         io.success("از حساب کاربری خود خارج شدید.");
     }

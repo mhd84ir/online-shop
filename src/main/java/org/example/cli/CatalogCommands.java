@@ -1,19 +1,19 @@
 package org.example.cli;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
+import org.example.cli.menu.Menu;
 import org.example.model.Category;
 import org.example.model.Money;
 import org.example.model.Product;
 import org.example.model.ProductFilter;
-import org.example.model.ProductSortOption;
+import org.example.model.ProductOrdering;
 import org.example.model.Rating;
 import org.example.model.Review;
 import org.example.service.CartService;
 import org.example.service.CategoryService;
-import org.example.service.ProductService;
+import org.example.service.ProductCatalog;
 import org.example.service.ReviewService;
 
 /** Screens for browsing the shop: product list, categories, search, filter, sort, details and reviews. */
@@ -23,35 +23,28 @@ public class CatalogCommands {
 
     private final ConsoleIO io;
     private final SessionState state;
-    private final ProductService productService;
+    private final ProductCatalog productCatalog;
     private final CategoryService categoryService;
     private final CartService cartService;
     private final ReviewService reviewService;
 
-    public CatalogCommands(ConsoleIO io, SessionState state, ProductService productService,
+    public CatalogCommands(ConsoleIO io, SessionState state, ProductCatalog productCatalog,
                            CategoryService categoryService, CartService cartService, ReviewService reviewService) {
         this.io = io;
         this.state = state;
-        this.productService = productService;
+        this.productCatalog = productCatalog;
         this.categoryService = categoryService;
         this.cartService = cartService;
         this.reviewService = reviewService;
     }
 
     public void showMenu() {
-        while (true) {
-            int choice = io.chooseOption("فروشگاه",
-                    List.of("فهرست محصولات", "دسته‌بندی‌ها", "جست‌وجوی محصول", "فیلتر و مرتب‌سازی محصولات"), "بازگشت");
-            switch (choice) {
-                case 1 -> io.attempt(() -> showProducts(productService.listActiveProducts()));
-                case 2 -> io.attempt(this::browseCategories);
-                case 3 -> io.attempt(this::search);
-                case 4 -> io.attempt(this::filterAndSort);
-                default -> {
-                    return;
-                }
-            }
-        }
+        new Menu(io, "فروشگاه")
+                .item("فهرست محصولات", () -> showProducts(productCatalog.listActiveProducts()))
+                .item("دسته‌بندی‌ها", this::browseCategories)
+                .item("جست‌وجوی محصول", this::search)
+                .item("فیلتر و مرتب‌سازی محصولات", this::filterAndSort)
+                .loop();
     }
 
     private void showProducts(List<Product> products) {
@@ -61,7 +54,7 @@ public class CatalogCommands {
         }
         io.title("فهرست محصولات");
         for (int i = 0; i < products.size(); i++) {
-            io.println((i + 1) + ". " + ViewFormatter.productLine(products.get(i)));
+            io.println((i + 1) + ". " + ProductView.productLine(products.get(i)));
         }
         OptionalInt index = io.chooseIndex("شماره‌ی محصول برای دیدن جزئیات", products.size());
         if (index.isPresent()) {
@@ -83,7 +76,7 @@ public class CatalogCommands {
         if (index.isEmpty()) {
             return;
         }
-        List<Product> products = productService.listProductsOfCategory(categories.get(index.getAsInt()).getId());
+        List<Product> products = productCatalog.listProductsOfCategory(categories.get(index.getAsInt()).getId());
         if (products.isEmpty()) {
             io.println("در این دسته‌بندی محصولی وجود ندارد.");
         } else {
@@ -93,20 +86,20 @@ public class CatalogCommands {
 
     private void search() {
         String term = io.readLine("عبارت جست‌وجو");
-        showProducts(productService.searchProducts(term));
+        showProducts(productCatalog.searchProducts(term));
     }
 
     private void filterAndSort() {
         ProductFilter filter = readFilter();
-        List<Product> products = productService.filterProducts(filter);
+        List<Product> products = productCatalog.filterProducts(filter);
         if (products.isEmpty()) {
             io.println(NO_PRODUCT_FOUND);
             return;
         }
-        ProductSortOption[] options = ProductSortOption.values();
-        List<String> labels = Arrays.stream(options).map(ViewFormatter::sortOption).toList();
+        List<ProductOrdering> orderings = productCatalog.availableOrderings();
+        List<String> labels = orderings.stream().map(Labels::of).toList();
         int choice = io.chooseOption("مرتب‌سازی", labels, "بدون مرتب‌سازی");
-        showProducts(choice == 0 ? products : productService.sortProducts(products, options[choice - 1]));
+        showProducts(choice == 0 ? products : productCatalog.sortProducts(products, orderings.get(choice - 1)));
     }
 
     private ProductFilter readFilter() {
@@ -139,20 +132,15 @@ public class CatalogCommands {
     }
 
     private void showDetails(Product product) {
-        while (true) {
-            io.title("جزئیات محصول");
-            io.println(ViewFormatter.productDetails(product));
-            int choice = io.chooseOption("عملیات محصول",
-                    List.of("افزودن به سبد خرید", "مشاهده نظرات", "ثبت نظر و امتیاز"), "بازگشت");
-            switch (choice) {
-                case 1 -> io.attempt(() -> addToCart(product));
-                case 2 -> io.attempt(() -> showReviews(product));
-                case 3 -> io.attempt(() -> submitReview(product));
-                default -> {
-                    return;
-                }
-            }
-        }
+        new Menu(io, "عملیات محصول")
+                .beforeEachShow(() -> {
+                    io.title("جزئیات محصول");
+                    io.println(ProductView.productDetails(product));
+                })
+                .item("افزودن به سبد خرید", () -> addToCart(product))
+                .item("مشاهده نظرات", () -> showReviews(product))
+                .item("ثبت نظر و امتیاز", () -> submitReview(product))
+                .loop();
     }
 
     private void addToCart(Product product) {
@@ -168,7 +156,7 @@ public class CatalogCommands {
             io.println("هنوز نظری ثبت نشده است.");
             return;
         }
-        reviews.forEach(review -> io.println(ViewFormatter.review(review)));
+        reviews.forEach(review -> io.println(ProductView.review(review)));
     }
 
     private void submitReview(Product product) {

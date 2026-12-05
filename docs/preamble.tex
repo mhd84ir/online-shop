@@ -1,0 +1,113 @@
+% Shared preamble of the design document: fonts, colours, boxes, headings and the figure macros.
+% Fonts: B Zar for text and Vazirmatn for titles (the first one that exists is used).
+\usepackage[a4paper,top=2.6cm,bottom=2.3cm,left=1.8cm,right=1.8cm,headheight=30pt,footskip=26pt]{geometry}
+\usepackage[table,dvipsnames]{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric,shapes.multipart,decorations.pathreplacing}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{array,booktabs,enumitem,fancyhdr,titlesec,float,etoolbox,lastpage,tabularx,longtable,needspace}
+\usepackage{adjustbox,pdflscape}
+\usepackage[unicode=true,colorlinks=true,linkcolor=cNavy,urlcolor=cNavy,pdfborder={0 0 0},
+  pdftitle={Design Document, Phase 2},pdfauthor={Asal Abdali 40213401, Mohammad Hossein Dehghan 40213415}]{hyperref}
+\usepackage{xepersian}
+
+% ---------- fonts ----------
+\makeatletter
+\newcommand{\ctfonts}[2]{\gdef#1{}\@for\@fn:=#2\do{\ifx#1\@empty\IfFontExistsTF{\@fn}{\xdef#1{\@fn}}{}\fi}}
+\makeatother
+\ctfonts{\mainfontname}{B Zar,B Nazanin,Vazirmatn,Vazir,Shabnam,IRANSans,Amiri,Noto Naskh Arabic,Times New Roman,Geeza Pro}
+\ctfonts{\sansfontname}{Vazirmatn,Vazir,Shabnam,IRANSans,B Nazanin,\mainfontname}
+\ctfonts{\latinfontname}{Times New Roman,TeX Gyre Termes,Latin Modern Roman}
+\ctfonts{\latinsansname}{Helvetica Neue,Avenir Next,Arial,Latin Modern Sans}
+\ctfonts{\monofontname}{Menlo,Monaco,Courier New,Latin Modern Mono}
+\settextfont[Scale=1.12]{\mainfontname}
+\setlatintextfont[Scale=1.0]{\latinfontname}
+\setlatinsansfont[Scale=0.95]{\latinsansname}
+\setlatinmonofont[Scale=0.84]{\monofontname}
+\newfontfamily\titlefont[Script=Arabic,Scale=1.0]{\sansfontname}
+
+% ---------- colours ----------
+\definecolor{cNavy}{HTML}{1B3A5C}
+\definecolor{cInk}{HTML}{1A1A1A}
+\definecolor{cMuted}{HTML}{5B6575}
+\definecolor{cSRP}{HTML}{2F6FDE}
+\definecolor{cOCP}{HTML}{E27D00}
+\definecolor{cLSP}{HTML}{0E9384}
+\definecolor{cISP}{HTML}{7A4FD1}
+\definecolor{cDIP}{HTML}{D6336C}
+\definecolor{cGood}{HTML}{2E8B57}
+\definecolor{cBad}{HTML}{C62828}
+\definecolor{cCode}{HTML}{F6F8FA}
+\definecolor{cAmber}{HTML}{FFF6DC}
+
+% ---------- helpers ----------
+\newcommand{\en}[1]{\lr{#1}}
+\newcommand{\fa}[1]{\RLE{#1}}
+\newcommand{\code}[1]{\lr{\texttt{#1}}}
+\newcommand{\dsh}{\lr{\textemdash}}
+\newcommand{\ndsh}{\lr{\textendash}}
+\renewcommand{\emph}[1]{\textbf{#1}}
+\newcommand{\pb}[2]{{\setlength{\fboxsep}{1.7pt}\colorbox{c#1}{\color{white}\lr{\sffamily\bfseries\fontsize{7.2}{8}\selectfont\,#2\,}}}}
+
+% ---------- boxes ----------
+\tcbset{breakable,enhanced,arc=2.5pt,boxrule=0.6pt,left=9pt,right=11pt,top=6pt,bottom=6pt,
+  before skip=9pt,after skip=9pt,fonttitle=\titlefont\bfseries\small}
+\newtcolorbox{tipbox}[1][نکته]{colback=cAmber,colframe=cOCP!75,coltitle=black,colbacktitle=cOCP!28,
+  title={#1},toptitle=2.6pt,bottomtitle=2.6pt}
+\newtcolorbox{keybox}[1][خلاصه]{colback=cGood!7,colframe=cGood,coltitle=white,colbacktitle=cGood,
+  title={#1},toptitle=2.6pt,bottomtitle=2.6pt}
+% a principle's box: \principlebox{SRP}{title} ... (colour is c<principle>)
+\newtcolorbox{principlebox}[2]{colback=c#1!6,colframe=c#1,coltitle=white,colbacktitle=c#1,title={#2},
+  toptitle=2.6pt,bottomtitle=2.6pt}
+
+% ---------- headings ----------
+\setcounter{secnumdepth}{3}
+\renewcommand{\thesubsection}{\lr{\thesection.\arabic{subsection}}}
+\renewcommand{\thesubsubsection}{\lr{\thesection.\arabic{subsection}.\arabic{subsubsection}}}
+\titleformat{\section}[block]{\titlefont\bfseries\Large\color{cNavy}}{\thesection}{0.6em}{}[{\vspace{-3pt}\color{cNavy}\rule{\linewidth}{1pt}}]
+\titleformat{\subsection}[block]{\titlefont\bfseries\large\color{cNavy}}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}[block]{\titlefont\bfseries\normalsize\color{cNavy!85!black}}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{18pt}{9pt}
+\titlespacing*{\subsection}{0pt}{14pt}{5pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{3pt}
+
+% ---------- listings (Java snippets are shown without Persian text) ----------
+\lstdefinestyle{jv}{language=Java,basicstyle=\ttfamily\fontsize{8.2}{10}\selectfont,columns=fixed,keepspaces=true,
+  frame=single,rulecolor=\color{black!25},backgroundcolor=\color{cCode},xleftmargin=4pt,xrightmargin=4pt,framesep=5pt,
+  keywordstyle=\color{cSRP}\bfseries,commentstyle=\color{cMuted}\itshape,breaklines=true,showstringspaces=false}
+\lstdefinestyle{cmd}{basicstyle=\ttfamily\fontsize{8.8}{10.8}\selectfont,columns=fixed,keepspaces=true,frame=single,
+  rulecolor=\color{black!25},backgroundcolor=\color{cCode},xleftmargin=4pt,xrightmargin=4pt,framesep=5pt,breaklines=true}
+
+% ---------- UML diagrams ----------
+\input{diagrams/uml-styles}
+\input{generated/facts}
+
+% a figure never separates from its caption: \umlfig[scale]{file}{caption}, \umlland for a landscape page
+\newcounter{figc}
+\newcommand{\figcap}[1]{\par\vspace{4pt}\refstepcounter{figc}{\titlefont\small\bfseries\color{cNavy}شکل~\thefigc\ \ndsh\ #1}\par}
+\newcommand{\umlfig}[3][1]{\begin{center}\vbox{\centering\adjustbox{scale=#1,max width=\linewidth,max height=0.8\textheight}{\input{diagrams/#2}}\figcap{#3}\label{fig:#2}}\end{center}}
+\newcommand{\umlland}[3][1]{\begin{landscape}\begin{center}\vbox{\centering\adjustbox{scale=#1,max width=\linewidth,max height=0.84\textheight}{\input{diagrams/#2}}\figcap{#3}\label{fig:#2}}\end{center}\end{landscape}}
+\newcounter{tabn}
+\newcommand{\tabcap}[1]{\par\vspace{6pt}\refstepcounter{tabn}{\titlefont\small\bfseries\color{cNavy}جدول~\thetabn\ \ndsh\ #1}\par\nopagebreak\vspace{2pt}}
+% a table with its caption, kept on one page: \begin{captbl}{caption} ... \end{captbl}
+\newenvironment{captbl}[1]{\par\noindent\begin{minipage}{\linewidth}\tabcap{#1}}{\end{minipage}\par\vspace{4pt}}
+
+% ---------- header / footer ----------
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[R]{\titlefont\small\color{cNavy}درس اصول طراحی نرم‌افزار}
+\fancyhead[C]{\titlefont\small\color{cMuted}سند طراحی \dsh\ فاز ۲ پروژه}
+\fancyhead[L]{\raisebox{-0.2cm}{\includegraphics[height=0.95cm]{amirkabir_gear.png}}}
+\fancyfoot[R]{\small\color{cMuted} عسل ابدالی \dsh\ محمدحسین دهقان}
+\fancyfoot[L]{\small\color{cMuted} صفحه~\thepage\ از~\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{cNavy!60}\leaders\hrule height \headrulewidth\hfill}}
+\setlength{\parskip}{3.5pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\tabcolsep}{3pt}
+\linespread{1.18}
+\setlist{itemsep=2pt,topsep=3pt}
+\renewcommand{\labelitemi}{\textcolor{cNavy}{$\bullet$}}
+\renewcommand{\arraystretch}{1.3}

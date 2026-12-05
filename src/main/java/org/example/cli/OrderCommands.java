@@ -33,7 +33,7 @@ public class OrderCommands {
     /** Creates an order from the cart and walks the customer on to the address and payment steps. */
     public void checkout() {
         Order order = orderService.startCheckout(state.get());
-        io.success("سفارش با وضعیت «در انتظار پرداخت» ثبت شد (شماره‌ی سفارش: " + ViewFormatter.shortId(order.getId()) + ").");
+        io.success("سفارش با وضعیت «در انتظار پرداخت» ثبت شد (شماره‌ی سفارش: " + TextFormat.shortId(order.getId()) + ").");
         continueOrder(order);
     }
 
@@ -45,7 +45,7 @@ public class OrderCommands {
         }
         io.title("سفارش‌های من");
         for (int i = 0; i < orders.size(); i++) {
-            io.println((i + 1) + ". " + ViewFormatter.orderLine(orders.get(i)));
+            io.println((i + 1) + ". " + OrderView.orderLine(orders.get(i)));
         }
         OptionalInt index = io.chooseIndex("شماره‌ی سفارش برای دیدن جزئیات", orders.size());
         if (index.isPresent()) {
@@ -56,7 +56,7 @@ public class OrderCommands {
     private void showOrderDetails(String orderId) {
         Order order = orderService.viewMyOrder(state.get(), orderId);
         io.title("جزئیات سفارش");
-        io.println(ViewFormatter.orderDetails(order));
+        io.println(OrderView.orderDetails(order));
         if (!order.isPaid() && io.confirm("می‌خواهید خرید این سفارش را ادامه دهید (آدرس و پرداخت)؟")) {
             continueOrder(order);
         }
@@ -69,7 +69,7 @@ public class OrderCommands {
         }
         io.title("مبلغ نهایی");
         io.println("مبلغ قابل پرداخت (محاسبه‌شده توسط سیستم): "
-                + ViewFormatter.money(orderService.viewFinalAmount(state.get(), order.getId())));
+                + TextFormat.money(orderService.viewFinalAmount(state.get(), order.getId())));
         if (io.confirm("مبلغ نهایی را می‌پذیرید و پرداخت را آغاز می‌کنید؟")) {
             pay(order);
         } else {
@@ -86,7 +86,7 @@ public class OrderCommands {
         }
         io.title("انتخاب آدرس ارسال");
         for (int i = 0; i < addresses.size(); i++) {
-            io.println((i + 1) + ". " + ViewFormatter.address(addresses.get(i)));
+            io.println((i + 1) + ". " + AccountView.address(addresses.get(i)));
         }
         OptionalInt index = io.chooseIndex("شماره‌ی آدرس ارسال", addresses.size());
         if (index.isEmpty()) {
@@ -103,14 +103,14 @@ public class OrderCommands {
             retry = false;
             Payment payment = paymentService.initiatePayment(state.get(), order.getId());
             io.title("درگاه پرداخت بانکی");
-            io.println("مبلغ: " + ViewFormatter.money(payment.getAmount()) + " | شناسه‌ی تراکنش: " + payment.getTransactionId());
+            io.println("مبلغ: " + TextFormat.money(payment.getAmount()) + " | شناسه‌ی تراکنش: " + payment.getTransactionId());
             io.println("(شبیه‌سازی درگاه: کارتی که به 0000 ختم شود موجودی ناکافی دارد، "
                     + "به 9999 ختم شود مبلغ نامطابق ثبت می‌کند، بقیه‌ی کارت‌ها موفق‌اند.)");
             CardInfo card = CardInfo.of(io.readLine("شماره کارت ۱۶ رقمی"));
             Payment result = paymentService.payWithCard(state.get(), order.getId(), card);
             if (result.isSuccessful()) {
                 io.success("پرداخت با موفقیت انجام شد.");
-                io.println(ViewFormatter.paymentReceipt(orderService.viewMyOrder(state.get(), order.getId()), result));
+                io.println(OrderView.paymentReceipt(orderService.viewMyOrder(state.get(), order.getId()), result));
             } else {
                 io.error("پرداخت ناموفق بود: " + result.getFailureReason());
                 io.println("وضعیت پرداخت: ناموفق؛ سفارش هنوز پرداخت نشده و قابل پرداخت مجدد است.");

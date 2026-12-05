@@ -1,0 +1,23 @@
+% !TEX program = xelatex
+%==============================================================================
+%  Design document, phase 2: UML diagrams of the online shop and the SOLID refactoring.
+%  Build (from docs/):  xelatex Design_Document.tex  (twice, for the contents and the page count)
+%  The diagrams in diagrams/ and the numbers in generated/ are produced by the scripts in tools/.
+%==============================================================================
+\documentclass[12pt,a4paper]{article}
+\input{preamble}
+
+\begin{document}
+\input{sections/cover}
+\tableofcontents
+\clearpage
+
+\input{sections/intro}
+\input{sections/class}
+\input{sections/object}
+\input{sections/activity}
+\input{sections/component}
+\input{sections/sequence}
+\input{sections/solid}
+\input{sections/verification}
+\end{document}
