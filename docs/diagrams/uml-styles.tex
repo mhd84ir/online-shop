@@ -31,3 +31,20 @@
 % Persian text inside a Latin node needs the Arabic-script font of the document (\titlefont)
 \newcommand{\pv}[1]{{\titlefont\RLE{#1}}}
 \newcommand{\at}[2]{\lr{\sffamily #1 = #2}}
+
+% UML activity diagrams: actions, decisions, control nodes and guarded control flows
+\tikzset{
+  act/.style={draw=cNavy,thick,rounded corners=5pt,fill=cSRP!9,minimum height=0.8cm,text width=3.5cm,align=center,
+    inner sep=2.5pt,font=\sffamily\fontsize{6.4}{7.6}\selectfont},
+  dec/.style={draw=cNavy,thick,diamond,aspect=2.4,fill=cOCP!13,inner sep=0.5pt,text width=1.9cm,align=center,
+    font=\sffamily\fontsize{6}{7}\selectfont},
+  initial/.style={circle,fill=cNavy,minimum size=0.36cm,inner sep=0},
+  final/.style={circle,draw=cNavy,thick,minimum size=0.5cm,inner sep=0,path picture={\fill[cNavy] (path picture bounding box.center) circle (0.17cm);}},
+  flowfinal/.style={circle,draw=cNavy,thick,minimum size=0.45cm,inner sep=0,
+    path picture={\draw[cNavy,thick] (path picture bounding box.south west)+(0.07,0.07) -- +(0.38,0.38)
+      (path picture bounding box.south east)+(-0.07,0.07) -- +(-0.38,0.38);}},
+  flow/.style={-{Stealth[length=2.2mm,width=2mm]},thick,cNavy},
+  guard/.style={font=\sffamily\fontsize{6}{7}\selectfont,fill=white,inner sep=0.8pt},
+  lane/.style={draw=cNavy!55,thick,fill=cNavy!3},
+  lanehead/.style={draw=cNavy,thick,fill=cNavy!14,minimum height=0.7cm,font=\sffamily\fontsize{7.6}{9}\selectfont\bfseries,align=center},
+}
