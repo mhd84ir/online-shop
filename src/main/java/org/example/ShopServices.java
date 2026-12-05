@@ -1,6 +1,8 @@
 package org.example;
 
 import java.util.List;
+import org.example.model.ProductOrdering;
+import org.example.model.StandardProductOrdering;
 import org.example.repository.UserRepository;
 import org.example.repository.memory.InMemoryCartRepository;
 import org.example.repository.memory.InMemoryCategoryRepository;
@@ -73,6 +75,12 @@ public record ShopServices(
 
     /** Same wiring with another bank gateway and another set of rules for the gateway's results. */
     public static ShopServices inMemory(PaymentGateway gateway, List<PaymentCheck> paymentChecks) {
+        return inMemory(gateway, paymentChecks, StandardProductOrdering.all());
+    }
+
+    /** Same wiring that also chooses which orderings the catalog offers. */
+    public static ShopServices inMemory(PaymentGateway gateway, List<PaymentCheck> paymentChecks,
+                                        List<ProductOrdering> orderings) {
         UserRepository userRepository = new InMemoryUserRepository();
         UserServiceImpl accounts = new UserServiceImpl(new Pbkdf2PasswordHasher(), userRepository);
         AuthServiceImpl auth = new AuthServiceImpl(accounts, new InMemorySessionRepository());
@@ -82,7 +90,7 @@ public record ShopServices(
         AddressService addresses = new AddressServiceImpl(auth, userRepository);
         CategoryServiceImpl categories = new CategoryServiceImpl(auth, new InMemoryCategoryRepository());
         InMemoryProductRepository productRepository = new InMemoryProductRepository();
-        ProductCatalogService catalog = new ProductCatalogService(categories, productRepository);
+        ProductCatalogService catalog = new ProductCatalogService(categories, productRepository, orderings);
         ProductAdministration productAdmin =
                 new ProductAdministrationService(auth, categories, catalog, productRepository);
         InventoryServiceImpl inventory = new InventoryServiceImpl(auth, catalog, productRepository);

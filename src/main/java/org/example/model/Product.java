@@ -4,7 +4,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 import org.example.model.exception.BusinessRuleViolationException;
 import org.example.model.exception.ValidationException;
 
@@ -87,12 +86,6 @@ public class Product {
         return reviews.stream().mapToInt(review -> review.getRating().value()).average().orElse(0);
     }
 
-    public boolean matchesSearchTerm(String term) {
-        String needle = term.trim().toLowerCase(Locale.ROOT);
-        return contains(name, needle) || contains(description, needle)
-                || contains(brand, needle) || contains(category.getName(), needle);
-    }
-
     private void changeStock(int delta, StockChangeReason reason, String changedByUserId) {
         int newQuantity = stockQuantity + delta;
         if (newQuantity < 0) {
@@ -126,10 +119,6 @@ public class Product {
         if (amount <= 0) {
             throw new ValidationException("مقدار تغییر باید بیشتر از صفر باشد.");
         }
-    }
-
-    private static boolean contains(String text, String needle) {
-        return text != null && text.toLowerCase(Locale.ROOT).contains(needle);
     }
 
     public String getId() {

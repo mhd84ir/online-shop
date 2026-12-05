@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.stream.Collectors;
 import org.example.model.Address;
 import org.example.model.Cart;
@@ -16,7 +17,7 @@ import org.example.model.OrderStatus;
 import org.example.model.Payment;
 import org.example.model.PaymentStatus;
 import org.example.model.Product;
-import org.example.model.ProductSortOption;
+import org.example.model.ProductOrdering;
 import org.example.model.Review;
 import org.example.model.ShippingAddress;
 import org.example.model.StockChange;
@@ -28,6 +29,12 @@ import org.example.model.UserRole;
 public final class ViewFormatter {
 
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    private static final Map<String, String> ORDERING_LABELS = Map.of(
+            "cheapest", "ارزان‌ترین",
+            "most-expensive", "گران‌ترین",
+            "newest", "جدیدترین",
+            "most-popular", "محبوب‌ترین",
+            "highest-rated", "بیشترین امتیاز");
 
     private ViewFormatter() {
     }
@@ -66,14 +73,9 @@ public final class ViewFormatter {
         };
     }
 
-    public static String sortOption(ProductSortOption option) {
-        return switch (option) {
-            case CHEAPEST -> "ارزان‌ترین";
-            case MOST_EXPENSIVE -> "گران‌ترین";
-            case NEWEST -> "جدیدترین";
-            case MOST_POPULAR -> "محبوب‌ترین";
-            case HIGHEST_RATED -> "بیشترین امتیاز";
-        };
+    /** The label of an ordering; an ordering without a known label is shown by its key. */
+    public static String orderingLabel(ProductOrdering ordering) {
+        return ORDERING_LABELS.getOrDefault(ordering.key(), ordering.key());
     }
 
     public static String stockReason(StockChangeReason reason) {

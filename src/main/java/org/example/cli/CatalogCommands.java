@@ -1,6 +1,5 @@
 package org.example.cli;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
@@ -8,7 +7,7 @@ import org.example.model.Category;
 import org.example.model.Money;
 import org.example.model.Product;
 import org.example.model.ProductFilter;
-import org.example.model.ProductSortOption;
+import org.example.model.ProductOrdering;
 import org.example.model.Rating;
 import org.example.model.Review;
 import org.example.service.CartService;
@@ -103,10 +102,10 @@ public class CatalogCommands {
             io.println(NO_PRODUCT_FOUND);
             return;
         }
-        ProductSortOption[] options = ProductSortOption.values();
-        List<String> labels = Arrays.stream(options).map(ViewFormatter::sortOption).toList();
+        List<ProductOrdering> orderings = productCatalog.availableOrderings();
+        List<String> labels = orderings.stream().map(ViewFormatter::orderingLabel).toList();
         int choice = io.chooseOption("مرتب‌سازی", labels, "بدون مرتب‌سازی");
-        showProducts(choice == 0 ? products : productCatalog.sortProducts(products, options[choice - 1]));
+        showProducts(choice == 0 ? products : productCatalog.sortProducts(products, orderings.get(choice - 1)));
     }
 
     private ProductFilter readFilter() {

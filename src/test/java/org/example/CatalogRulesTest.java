@@ -1,23 +1,23 @@
 package org.example;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.util.List;
 import org.example.model.Category;
 import org.example.model.Money;
 import org.example.model.Product;
 import org.example.model.ProductFilter;
-import org.example.model.ProductSortOption;
 import org.example.model.Rating;
+import org.example.model.StandardProductOrdering;
+import org.example.model.User;
 import org.example.model.UserSession;
 import org.example.model.exception.NotFoundException;
 import org.example.model.exception.ValidationException;
 import org.example.service.ProductInput;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** User stories US-08 to US-14: listing, searching, filtering, sorting and categories. */
 class CatalogRulesTest {
@@ -92,11 +92,11 @@ class CatalogRulesTest {
     void sortingUsesOnlyTheDefinedOptions() {
         List<Product> active = shop.catalog.listActiveProducts();
 
-        List<Product> cheapest = shop.catalog.sortProducts(active, ProductSortOption.CHEAPEST);
+        List<Product> cheapest = shop.catalog.sortProducts(active, StandardProductOrdering.CHEAPEST);
         assertEquals(1_800_000, cheapest.get(0).getPrice().amount());
         assertEquals(68_000_000, cheapest.get(cheapest.size() - 1).getPrice().amount());
         assertEquals(68_000_000,
-                shop.catalog.sortProducts(active, ProductSortOption.MOST_EXPENSIVE).get(0).getPrice().amount());
+                shop.catalog.sortProducts(active, StandardProductOrdering.MOST_EXPENSIVE).get(0).getPrice().amount());
         assertThrows(ValidationException.class, () -> shop.catalog.sortProducts(active, null));
     }
 
@@ -124,8 +124,8 @@ class CatalogRulesTest {
 
         assertEquals(1, shop.catalog.filterProducts(ProductFilter.none().withMinRating(Rating.of(4))).size());
         assertSame(vivobook,
-                shop.catalog.sortProducts(shop.activeProducts(), ProductSortOption.HIGHEST_RATED).get(0));
+                shop.catalog.sortProducts(shop.activeProducts(), StandardProductOrdering.HIGHEST_RATED).get(0));
         assertSame(vivobook,
-                shop.catalog.sortProducts(shop.activeProducts(), ProductSortOption.MOST_POPULAR).get(0));
+                shop.catalog.sortProducts(shop.activeProducts(), StandardProductOrdering.MOST_POPULAR).get(0));
     }
 }

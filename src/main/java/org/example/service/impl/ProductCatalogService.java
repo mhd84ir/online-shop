@@ -4,9 +4,11 @@ import java.util.ArrayList;
 import java.util.List;
 import org.example.model.Product;
 import org.example.model.ProductFilter;
-import org.example.model.ProductSortOption;
+import org.example.model.ProductOrdering;
 import org.example.model.exception.NotFoundException;
 import org.example.model.exception.ValidationException;
+import org.example.model.filter.ProductCriterion;
+import org.example.model.filter.SearchTermCriterion;
 import org.example.repository.ProductRepository;
 import org.example.service.CategoryLookup;
 import org.example.service.ProductCatalog;
@@ -19,10 +21,13 @@ public class ProductCatalogService implements ProductCatalog, ProductLookup {
 
     private final CategoryLookup categories;
     private final ProductRepository products;
+    private final List<ProductOrdering> orderings;
 
-    public ProductCatalogService(CategoryLookup categories, ProductRepository products) {
+    public ProductCatalogService(CategoryLookup categories, ProductRepository products,
+                                 List<ProductOrdering> orderings) {
         this.categories = categories;
         this.products = products;
+        this.orderings = List.copyOf(orderings);
     }
 
     @Override
@@ -52,25 +57,32 @@ public class ProductCatalogService implements ProductCatalog, ProductLookup {
             throw new ValidationException(
                     "عبارت جست‌وجو نباید بیشتر از " + MAX_SEARCH_TERM_LENGTH + " کاراکتر باشد.");
         }
-        return listActiveProducts().stream().filter(product -> product.matchesSearchTerm(term)).toList();
+        return filterActive(new SearchTermCriterion(term));
     }
 
     @Override
     public List<Product> filterProducts(ProductFilter filter) {
-        if (filter.categoryId() != null) {
-            categories.getById(filter.categoryId());
-        }
+        filter.requireValidReferences(categories::getById);
         return listActiveProducts().stream().filter(filter::matches).toList();
     }
 
     @Override
-    public List<Product> sortProducts(List<Product> toSort, ProductSortOption option) {
-        if (option == null) {
+    public List<Product> sortProducts(List<Product> toSort, ProductOrdering ordering) {
+        if (ordering == null || !orderings.contains(ordering)) {
             throw new ValidationException("گزینه‌ی مرتب‌سازی نامعتبر است.");
         }
         List<Product> sorted = new ArrayList<>(toSort);
-        sorted.sort(option.comparator());
+        sorted.sort(ordering.comparator());
         return sorted;
+    }
+
+    @Override
+    public List<ProductOrdering> availableOrderings() {
+        return orderings;
+    }
+
+    private List<Product> filterActive(ProductCriterion criterion) {
+        return listActiveProducts().stream().filter(criterion::matches).toList();
     }
 
     @Override
