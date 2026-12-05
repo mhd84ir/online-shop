@@ -1,9 +1,6 @@
 package org.example.service;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import org.example.model.Cart;
 import org.example.model.Money;
 import org.example.model.Order;
@@ -13,17 +10,19 @@ import org.example.model.UserSession;
 import org.example.model.exception.AccessDeniedException;
 import org.example.model.exception.NotFoundException;
 import org.example.model.exception.ValidationException;
+import org.example.repository.OrderRepository;
 
 /** Order registration for customers, and order management for the manager. */
 public class OrderService {
 
     private final AuthService authService;
     private final CartService cartService;
-    private final Map<String, Order> ordersById = new LinkedHashMap<>();
+    private final OrderRepository orders;
 
-    public OrderService(AuthService authService, CartService cartService) {
+    public OrderService(AuthService authService, CartService cartService, OrderRepository orders) {
         this.authService = authService;
         this.cartService = cartService;
+        this.orders = orders;
     }
 
     /** Turns the cart into an order awaiting payment; the cart is emptied because its content moved to the order. */
@@ -31,8 +30,8 @@ public class OrderService {
         User customer = authService.requireCustomer(session);
         Cart cart = cartService.cartOf(customer);
         Order order = Order.createFrom(cart);
-        ordersById.put(order.getId(), order);
-        cart.clear();
+        orders.save(order);
+        cartService.clearCart(session);
         return order;
     }
 
@@ -40,6 +39,7 @@ public class OrderService {
         User customer = authService.requireCustomer(session);
         Order order = getOrderOf(customer, orderId);
         order.assignShippingAddress(customer.findAddress(addressId).toShippingAddress());
+        orders.save(order);
         return order;
     }
 
@@ -50,7 +50,7 @@ public class OrderService {
 
     public List<Order> listMyOrders(UserSession session) {
         User customer = authService.requireCustomer(session);
-        return ordersById.values().stream().filter(order -> order.belongsTo(customer.getId())).toList();
+        return orders.findAll().stream().filter(order -> order.belongsTo(customer.getId())).toList();
     }
 
     public Order viewMyOrder(UserSession session, String orderId) {
@@ -59,7 +59,7 @@ public class OrderService {
 
     public List<Order> listAllOrders(UserSession session) {
         authService.requireManager(session);
-        return new ArrayList<>(ordersById.values());
+        return orders.findAll();
     }
 
     public List<Order> filterOrdersByStatus(UserSession session, OrderStatus status) {
@@ -71,16 +71,13 @@ public class OrderService {
 
     /** True when the customer has a paid order that contains the product. */
     public boolean hasPurchased(String customerId, String productId) {
-        return ordersById.values().stream()
+        return orders.findAll().stream()
                 .anyMatch(order -> order.belongsTo(customerId) && order.isPaid() && order.containsProduct(productId));
     }
 
     /** The order, provided it exists and belongs to the given customer. */
     public Order getOrderOf(User customer, String orderId) {
-        Order order = ordersById.get(orderId);
-        if (order == null) {
-            throw new NotFoundException("سفارش مورد نظر وجود ندارد.");
-        }
+        Order order = orders.findById(orderId).orElseThrow(() -> new NotFoundException("سفارش مورد نظر وجود ندارد."));
         if (!order.belongsTo(customer.getId())) {
             throw new AccessDeniedException("این سفارش متعلق به شما نیست.");
         }

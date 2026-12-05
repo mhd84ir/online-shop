@@ -8,16 +8,19 @@ import org.example.model.StockChange;
 import org.example.model.User;
 import org.example.model.UserSession;
 import org.example.model.exception.BusinessRuleViolationException;
+import org.example.repository.ProductRepository;
 
 /** Lets the manager see and change stock levels; every change is recorded in the product's history. */
 public class InventoryService {
 
     private final AuthService authService;
     private final ProductService productService;
+    private final ProductRepository products;
 
-    public InventoryService(AuthService authService, ProductService productService) {
+    public InventoryService(AuthService authService, ProductService productService, ProductRepository products) {
         this.authService = authService;
         this.productService = productService;
+        this.products = products;
     }
 
     public List<Product> viewInventory(UserSession session) {
@@ -28,6 +31,7 @@ public class InventoryService {
         User manager = authService.requireManager(session);
         Product product = productService.getById(productId);
         product.increaseStock(amount, manager.getId());
+        products.save(product);
         return product;
     }
 
@@ -35,6 +39,7 @@ public class InventoryService {
         User manager = authService.requireManager(session);
         Product product = productService.getById(productId);
         product.decreaseStock(amount, manager.getId());
+        products.save(product);
         return product;
     }
 
@@ -58,7 +63,9 @@ public class InventoryService {
     public void deductStockForPaidOrder(Order order) {
         ensureStockCovers(order);
         for (OrderItem item : order.getItems()) {
-            productService.getById(item.productId()).sell(item.quantity(), order.getCustomerId());
+            Product product = productService.getById(item.productId());
+            product.sell(item.quantity(), order.getCustomerId());
+            products.save(product);
         }
     }
 }
