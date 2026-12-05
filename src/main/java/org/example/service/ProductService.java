@@ -1,9 +1,7 @@
 package org.example.service;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import org.example.model.Category;
 import org.example.model.Money;
 import org.example.model.Product;
@@ -13,6 +11,7 @@ import org.example.model.User;
 import org.example.model.UserSession;
 import org.example.model.exception.NotFoundException;
 import org.example.model.exception.ValidationException;
+import org.example.repository.ProductRepository;
 
 /** Browsing, searching and filtering of the catalog, and the manager's product management. */
 public class ProductService {
@@ -21,11 +20,12 @@ public class ProductService {
 
     private final AuthService authService;
     private final CategoryService categoryService;
-    private final Map<String, Product> productsById = new LinkedHashMap<>();
+    private final ProductRepository products;
 
-    public ProductService(AuthService authService, CategoryService categoryService) {
+    public ProductService(AuthService authService, CategoryService categoryService, ProductRepository products) {
         this.authService = authService;
         this.categoryService = categoryService;
+        this.products = products;
     }
 
     public Product createProduct(UserSession session, ProductInput input) {
@@ -33,7 +33,7 @@ public class ProductService {
         Category category = findCategoryOfProduct(input.categoryId());
         Product product = new Product(input.name(), input.description(), input.brand(), Money.of(input.price()),
                 input.stockQuantity(), category, input.imageUrls());
-        productsById.put(product.getId(), product);
+        products.save(product);
         return product;
     }
 
@@ -43,6 +43,7 @@ public class ProductService {
         Category category = findCategoryOfProduct(input.categoryId());
         product.update(input.name(), input.description(), input.brand(), Money.of(input.price()),
                 input.stockQuantity(), category, input.imageUrls(), manager.getId());
+        products.save(product);
         return product;
     }
 
@@ -51,17 +52,18 @@ public class ProductService {
         authService.requireManager(session);
         Product product = getById(productId);
         product.deactivate();
+        products.save(product);
         return product;
     }
 
     /** Every product, including inactive ones, for the manager's panel. */
     public List<Product> listAllProducts(UserSession session) {
         authService.requireManager(session);
-        return new ArrayList<>(productsById.values());
+        return products.findAll();
     }
 
     public List<Product> listActiveProducts() {
-        return productsById.values().stream().filter(Product::isActive).toList();
+        return products.findAll().stream().filter(Product::isActive).toList();
     }
 
     public Product getProductDetails(String productId) {
@@ -103,11 +105,7 @@ public class ProductService {
     }
 
     public Product getById(String productId) {
-        Product product = productsById.get(productId);
-        if (product == null) {
-            throw new NotFoundException("محصول مورد نظر وجود ندارد.");
-        }
-        return product;
+        return products.findById(productId).orElseThrow(() -> new NotFoundException("محصول مورد نظر وجود ندارد."));
     }
 
     private Category findCategoryOfProduct(String categoryId) {

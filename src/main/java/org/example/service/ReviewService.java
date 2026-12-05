@@ -7,6 +7,7 @@ import org.example.model.Review;
 import org.example.model.User;
 import org.example.model.UserSession;
 import org.example.model.exception.BusinessRuleViolationException;
+import org.example.repository.ProductRepository;
 
 /** Customers review products they bought; anyone can read the reviews. */
 public class ReviewService {
@@ -14,11 +15,14 @@ public class ReviewService {
     private final AuthService authService;
     private final ProductService productService;
     private final OrderService orderService;
+    private final ProductRepository products;
 
-    public ReviewService(AuthService authService, ProductService productService, OrderService orderService) {
+    public ReviewService(AuthService authService, ProductService productService, OrderService orderService,
+                         ProductRepository products) {
         this.authService = authService;
         this.productService = productService;
         this.orderService = orderService;
+        this.products = products;
     }
 
     /** Stores the opinion and the 1-5 score of a logged-in customer who has bought the product. */
@@ -30,6 +34,7 @@ public class ReviewService {
         }
         Review review = new Review(customer, text, Rating.of(ratingValue));
         product.addReview(review);
+        products.save(product);
         return review;
     }
 

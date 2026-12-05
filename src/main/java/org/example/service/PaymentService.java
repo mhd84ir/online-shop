@@ -1,7 +1,5 @@
 package org.example.service;
 
-import java.util.HashMap;
-import java.util.Map;
 import org.example.model.CardInfo;
 import org.example.model.GatewayResult;
 import org.example.model.Order;
@@ -9,6 +7,9 @@ import org.example.model.Payment;
 import org.example.model.User;
 import org.example.model.UserSession;
 import org.example.model.exception.BusinessRuleViolationException;
+import org.example.model.exception.NotFoundException;
+import org.example.repository.OrderRepository;
+import org.example.repository.PaymentRepository;
 
 /**
  * Starts payments of orders and verifies the results the gateway sends back.
@@ -20,15 +21,17 @@ public class PaymentService implements PaymentResultListener {
     private final OrderService orderService;
     private final InventoryService inventoryService;
     private final PaymentGateway gateway;
-    private final Map<String, Payment> paymentsByTransactionId = new HashMap<>();
-    private final Map<String, Order> ordersByTransactionId = new HashMap<>();
+    private final PaymentRepository payments;
+    private final OrderRepository orders;
 
-    public PaymentService(AuthService authService, OrderService orderService,
-                          InventoryService inventoryService, PaymentGateway gateway) {
+    public PaymentService(AuthService authService, OrderService orderService, InventoryService inventoryService,
+                          PaymentGateway gateway, PaymentRepository payments, OrderRepository orders) {
         this.authService = authService;
         this.orderService = orderService;
         this.inventoryService = inventoryService;
         this.gateway = gateway;
+        this.payments = payments;
+        this.orders = orders;
     }
 
     /** Opens a gateway transaction for the order's system-calculated total; an open attempt is reused. */
@@ -56,38 +59,44 @@ public class PaymentService implements PaymentResultListener {
      */
     @Override
     public void onResult(GatewayResult result) {
-        Payment payment = paymentsByTransactionId.get(result.transactionId());
-        if (payment == null) {
-            throw new BusinessRuleViolationException("این نتیجه از طرف درگاه پرداخت و برای تراکنش شناخته‌شده‌ای نیست.");
-        }
+        Payment payment = payments.findByTransactionId(result.transactionId()).orElseThrow(() ->
+                new BusinessRuleViolationException("این نتیجه از طرف درگاه پرداخت و برای تراکنش شناخته‌شده‌ای نیست."));
         if (!result.approved()) {
-            payment.markFailed(result.failureReason());
+            fail(payment, result.failureReason());
             return;
         }
         if (payment.isSuccessful()) {
             throw new BusinessRuleViolationException("این پرداخت قبلاً با موفقیت ثبت شده است.");
         }
-        Order order = ordersByTransactionId.get(result.transactionId());
+        Order order = orders.findById(payment.getOrderId())
+                .orElseThrow(() -> new NotFoundException("سفارش مربوط به این پرداخت وجود ندارد."));
         if (!result.paidAmount().equals(order.getTotalAmount())) {
-            payment.markFailed("مبلغ پرداخت‌شده با مبلغ سفارش یکسان نیست.");
+            fail(payment, "مبلغ پرداخت‌شده با مبلغ سفارش یکسان نیست.");
             return;
         }
         try {
             inventoryService.deductStockForPaidOrder(order);
         } catch (BusinessRuleViolationException e) {
-            payment.markFailed(e.getMessage());
+            fail(payment, e.getMessage());
             return;
         }
         payment.markSuccessful();
         order.markAsPaid();
+        payments.save(payment);
+        orders.save(order);
+    }
+
+    private void fail(Payment payment, String reason) {
+        payment.markFailed(reason);
+        payments.save(payment);
     }
 
     private Payment openNewPayment(Order order) {
         String transactionId = gateway.createTransaction(order.getId(), order.getTotalAmount());
         Payment payment = new Payment(order.getId(), order.getTotalAmount(), transactionId);
         order.addPayment(payment);
-        paymentsByTransactionId.put(transactionId, payment);
-        ordersByTransactionId.put(transactionId, order);
+        payments.save(payment);
+        orders.save(order);
         return payment;
     }
 }

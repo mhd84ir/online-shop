@@ -1,21 +1,21 @@
 package org.example.service;
 
-import java.util.HashMap;
-import java.util.Map;
 import org.example.model.User;
 import org.example.model.UserSession;
 import org.example.model.exception.AccessDeniedException;
 import org.example.model.exception.AuthenticationRequiredException;
 import org.example.model.exception.ValidationException;
+import org.example.repository.SessionRepository;
 
 /** Logs users in and out and decides whether a session may perform an operation. */
 public class AuthService {
 
     private final UserService userService;
-    private final Map<String, UserSession> activeSessions = new HashMap<>();
+    private final SessionRepository sessions;
 
-    public AuthService(UserService userService) {
+    public AuthService(UserService userService, SessionRepository sessions) {
         this.userService = userService;
+        this.sessions = sessions;
     }
 
     public UserSession login(String identifier, String rawPassword) {
@@ -29,7 +29,7 @@ public class AuthService {
             throw new AccessDeniedException("این حساب کاربری غیرفعال است.");
         }
         UserSession session = new UserSession(user.getId(), user.getRole());
-        activeSessions.put(session.getId(), session);
+        sessions.save(session);
         return session;
     }
 
@@ -39,11 +39,11 @@ public class AuthService {
             return;
         }
         session.end();
-        activeSessions.remove(session.getId());
+        sessions.remove(session.getId());
     }
 
     public User requireLoggedIn(UserSession session) {
-        if (session == null || !session.isActive() || !activeSessions.containsKey(session.getId())) {
+        if (session == null || !session.isActive() || sessions.findById(session.getId()).isEmpty()) {
             throw new AuthenticationRequiredException("برای انجام این کار باید وارد حساب کاربری شوید.");
         }
         return userService.getById(session.getUserId());
