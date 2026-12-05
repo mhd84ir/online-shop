@@ -48,3 +48,17 @@
   lane/.style={draw=cNavy!55,thick,fill=cNavy!3},
   lanehead/.style={draw=cNavy,thick,fill=cNavy!14,minimum height=0.7cm,font=\sffamily\fontsize{7.6}{9}\selectfont\bfseries,align=center},
 }
+
+% UML sequence diagrams: lifelines, messages, replies and combined fragments
+\tikzset{
+  seqhead/.style={draw=cNavy,thick,fill=cSRP!10,minimum height=0.7cm,minimum width=2.7cm,inner sep=3pt,
+    font=\sffamily\fontsize{6.6}{8}\selectfont,align=center},
+  seqactor/.style={seqhead,fill=cGood!12},
+  seqlife/.style={thin,dash pattern=on 3pt off 2.5pt,cNavy!70},
+  seqmsg/.style={-{Stealth[length=2.2mm,width=2mm]},thick,cNavy},
+  seqret/.style={-{To[length=2.2mm,width=2.2mm]},thick,cNavy,dash pattern=on 3pt off 2pt},
+  seqlabel/.style={font=\sffamily\fontsize{6.2}{7.2}\selectfont,inner sep=1.5pt},
+  seqframe/.style={thick,cNavy!80},
+  seqtag/.style={draw=cNavy!80,thick,fill=cNavy!12,font=\sffamily\fontsize{6.2}{7}\selectfont\bfseries,inner sep=2pt},
+  seqguard/.style={font=\sffamily\fontsize{6.2}{7}\selectfont,inner sep=1.5pt},
+}
