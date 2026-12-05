@@ -2,6 +2,7 @@ package org.example.cli;
 
 import java.util.List;
 import java.util.OptionalInt;
+import org.example.cli.menu.Menu;
 import org.example.model.Address;
 import org.example.service.AddressInput;
 import org.example.service.AddressService;
@@ -20,21 +21,14 @@ public class AddressCommands {
     }
 
     public void showMenu() {
-        while (true) {
-            io.attempt(this::printAddresses);
-            int choice = io.chooseOption("مدیریت آدرس‌ها",
-                    List.of("افزودن آدرس", "ویرایش آدرس", "اصلاح کد پستی", "حذف آدرس", "انتخاب آدرس پیش‌فرض"), "بازگشت");
-            switch (choice) {
-                case 1 -> io.attempt(this::addAddress);
-                case 2 -> io.attempt(this::editAddress);
-                case 3 -> io.attempt(this::changePostalCode);
-                case 4 -> io.attempt(this::deleteAddress);
-                case 5 -> io.attempt(this::chooseDefault);
-                default -> {
-                    return;
-                }
-            }
-        }
+        new Menu(io, "مدیریت آدرس‌ها")
+                .beforeEachShow(this::printAddresses)
+                .item("افزودن آدرس", this::addAddress)
+                .item("ویرایش آدرس", this::editAddress)
+                .item("اصلاح کد پستی", this::changePostalCode)
+                .item("حذف آدرس", this::deleteAddress)
+                .item("انتخاب آدرس پیش‌فرض", this::chooseDefault)
+                .loop();
     }
 
     /** Adds an address and returns it, so a checkout in progress can use it at once. */
@@ -55,7 +49,7 @@ public class AddressCommands {
             return;
         }
         for (int i = 0; i < addresses.size(); i++) {
-            io.println((i + 1) + ". " + ViewFormatter.address(addresses.get(i)));
+            io.println((i + 1) + ". " + AccountView.address(addresses.get(i)));
         }
     }
 

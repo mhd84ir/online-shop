@@ -1,17 +1,13 @@
 package org.example;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.util.List;
-import org.example.cli.ViewFormatter;
+import org.example.cli.ProductView;
 import org.example.model.Category;
 import org.example.model.Order;
 import org.example.model.OrderStatus;
 import org.example.model.Product;
 import org.example.model.StockChangeReason;
+import org.example.model.User;
 import org.example.model.UserSession;
 import org.example.model.exception.AccessDeniedException;
 import org.example.model.exception.AuthenticationRequiredException;
@@ -21,6 +17,10 @@ import org.example.model.exception.ValidationException;
 import org.example.service.ProductInput;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** User stories US-28 to US-36: inventory, reviews, the manager's product and order panels. */
 class ManagerAndReviewRulesTest {
@@ -110,7 +110,7 @@ class ManagerAndReviewRulesTest {
 
         assertEquals(1, shop.reviews.getProductReviews(vivobook.getId()).size());
         assertEquals(4.0, vivobook.getAverageRating(), 1e-9);
-        String shown = ViewFormatter.review(shop.reviews.getProductReviews(vivobook.getId()).get(0));
+        String shown = ProductView.review(shop.reviews.getProductReviews(vivobook.getId()).get(0));
         assertFalse(shown.contains("ali@example.com"));
     }
 
