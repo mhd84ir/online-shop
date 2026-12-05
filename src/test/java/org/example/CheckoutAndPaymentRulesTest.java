@@ -138,7 +138,7 @@ class CheckoutAndPaymentRulesTest {
         int stockAfterPayment = vivobook.getStockQuantity();
 
         assertThrows(BusinessRuleViolationException.class, () -> shop.payments.initiatePayment(ali, order.getId()));
-        assertThrows(BusinessRuleViolationException.class, () -> shop.payments
+        assertThrows(BusinessRuleViolationException.class, () -> shop.paymentResults
                 .onResult(GatewayResult.approved(payment.getTransactionId(), order.getTotalAmount())));
         assertEquals(stockAfterPayment, vivobook.getStockQuantity());
     }
@@ -146,7 +146,7 @@ class CheckoutAndPaymentRulesTest {
     @Test
     void resultsForUnknownTransactionsAreRejected() {
         assertThrows(BusinessRuleViolationException.class,
-                () -> shop.payments.onResult(GatewayResult.approved("TX-UNKNOWN", Money.of(1))));
+                () -> shop.paymentResults.onResult(GatewayResult.approved("TX-UNKNOWN", Money.of(1))));
     }
 
     @Test
