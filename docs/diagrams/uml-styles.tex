@@ -1,0 +1,14 @@
+% TikZ styles shared by every UML diagram of the design document.
+% Colours (cNavy, cSRP, cOCP, cLSP, cISP, cDIP, cGood, cBad) come from the document preamble.
+\tikzset{
+  ucls/.style={draw=cNavy,thick,rectangle split,align=left,inner xsep=3.5pt,inner ysep=2pt,
+    font=\sffamily\fontsize{6.4}{7.6}\selectfont,anchor=north,rectangle split draw splits=true},
+  mult/.style={font=\sffamily\fontsize{6}{7}\selectfont,fill=white,inner sep=0.5pt,text=black!85},
+  genl/.style={-{Triangle[open,length=3.4mm,width=3mm]},thick,cNavy},
+  reall/.style={genl,dash pattern=on 3pt off 2pt},
+  compl/.style={{Diamond[length=4mm,width=2.8mm]}-,thick,cNavy},
+  aggl/.style={{Diamond[open,length=4mm,width=2.8mm]}-,thick,cNavy},
+  navl/.style={-{To[length=2.6mm,width=2.8mm]},thick,cNavy},
+  assl/.style={thick,cNavy},
+  depl/.style={-{To[length=2.6mm,width=2.8mm]},thick,dash pattern=on 3pt off 2pt,cNavy},
+}
