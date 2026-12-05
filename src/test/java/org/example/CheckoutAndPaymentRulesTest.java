@@ -1,13 +1,6 @@
 package org.example;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import org.example.cli.ViewFormatter;
+import org.example.cli.OrderView;
 import org.example.model.Address;
 import org.example.model.CardInfo;
 import org.example.model.GatewayResult;
@@ -17,6 +10,7 @@ import org.example.model.OrderStatus;
 import org.example.model.Payment;
 import org.example.model.PaymentStatus;
 import org.example.model.Product;
+import org.example.model.User;
 import org.example.model.UserSession;
 import org.example.model.exception.AccessDeniedException;
 import org.example.model.exception.AuthenticationRequiredException;
@@ -24,6 +18,12 @@ import org.example.model.exception.BusinessRuleViolationException;
 import org.example.model.exception.NotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** User stories US-20 to US-27: checkout, payment, order history. */
 class CheckoutAndPaymentRulesTest {
@@ -153,7 +153,7 @@ class CheckoutAndPaymentRulesTest {
     void cardNumbersAreNeverPrinted() {
         Order order = shop.paidOrder(ali, vivobook, 1);
 
-        String text = ViewFormatter.paymentReceipt(order, order.getPayments().get(0)) + ViewFormatter.orderDetails(order);
+        String text = OrderView.paymentReceipt(order, order.getPayments().get(0)) + OrderView.orderDetails(order);
 
         assertFalse(text.contains(ShopFixture.SUCCESSFUL_CARD));
         assertFalse(text.matches("(?s).*\\d{16}.*"), "no 16-digit number may be printed");

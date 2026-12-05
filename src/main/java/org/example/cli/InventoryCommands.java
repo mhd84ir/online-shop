@@ -2,6 +2,7 @@ package org.example.cli;
 
 import java.util.List;
 import java.util.OptionalInt;
+import org.example.cli.menu.Menu;
 import org.example.model.Product;
 import org.example.model.StockChange;
 import org.example.service.InventoryManagement;
@@ -20,19 +21,12 @@ public class InventoryCommands {
     }
 
     public void showMenu() {
-        while (true) {
-            io.attempt(this::printInventory);
-            int choice = io.chooseOption("موجودی کالا",
-                    List.of("افزایش موجودی", "کاهش موجودی", "سابقه‌ی تغییرات موجودی"), "بازگشت");
-            switch (choice) {
-                case 1 -> io.attempt(() -> changeStock(true));
-                case 2 -> io.attempt(() -> changeStock(false));
-                case 3 -> io.attempt(this::showHistory);
-                default -> {
-                    return;
-                }
-            }
-        }
+        new Menu(io, "موجودی کالا")
+                .beforeEachShow(this::printInventory)
+                .item("افزایش موجودی", () -> changeStock(true))
+                .item("کاهش موجودی", () -> changeStock(false))
+                .item("سابقه‌ی تغییرات موجودی", this::showHistory)
+                .loop();
     }
 
     private void printInventory() {
@@ -73,6 +67,6 @@ public class InventoryCommands {
         if (history.isEmpty()) {
             io.println("تغییری ثبت نشده است.");
         }
-        history.forEach(change -> io.println(ViewFormatter.stockChange(change)));
+        history.forEach(change -> io.println(ProductView.stockChange(change)));
     }
 }

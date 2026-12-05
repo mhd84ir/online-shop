@@ -1,11 +1,8 @@
 package org.example;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import org.example.model.Cart;
 import org.example.model.Product;
+import org.example.model.User;
 import org.example.model.UserSession;
 import org.example.model.exception.AuthenticationRequiredException;
 import org.example.model.exception.BusinessRuleViolationException;
@@ -13,6 +10,9 @@ import org.example.model.exception.NotFoundException;
 import org.example.model.exception.ValidationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** User stories US-15 to US-19: the shopping cart. */
 class CartRulesTest {

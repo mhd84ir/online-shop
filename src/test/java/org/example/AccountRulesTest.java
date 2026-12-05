@@ -1,13 +1,6 @@
 package org.example;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import org.example.cli.ViewFormatter;
+import org.example.cli.AccountView;
 import org.example.model.Address;
 import org.example.model.User;
 import org.example.model.UserSession;
@@ -19,6 +12,12 @@ import org.example.service.AddressInput;
 import org.example.service.RecoveryMessage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** User stories US-01 to US-07: registration, login, recovery, profile and addresses. */
 class AccountRulesTest {
@@ -108,7 +107,7 @@ class AccountRulesTest {
         UserSession session = shop.customer("ali@example.com");
         User user = shop.profile.viewProfile(session);
 
-        String shown = ViewFormatter.profile(user);
+        String shown = AccountView.profile(user);
 
         assertFalse(shown.contains(user.getPasswordHash()));
         assertFalse(shown.contains(ShopFixture.CUSTOMER_PASSWORD));

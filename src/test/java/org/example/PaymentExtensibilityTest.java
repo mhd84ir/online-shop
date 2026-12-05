@@ -1,9 +1,5 @@
 package org.example;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -16,6 +12,9 @@ import org.example.service.InstantApprovalGateway;
 import org.example.service.PaymentResultHandler;
 import org.example.service.payment.PaymentCheck;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Shows that the payment flow is extended by adding classes, not by editing the services. */
 class PaymentExtensibilityTest {

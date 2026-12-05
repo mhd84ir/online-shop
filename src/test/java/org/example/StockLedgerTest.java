@@ -1,16 +1,15 @@
 package org.example;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import org.example.model.StockChange;
 import org.example.model.StockChangeReason;
 import org.example.model.StockLedger;
 import org.example.model.exception.BusinessRuleViolationException;
 import org.example.model.exception.ValidationException;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The rules of the stock: never negative, and every change is recorded. */
 class StockLedgerTest {
