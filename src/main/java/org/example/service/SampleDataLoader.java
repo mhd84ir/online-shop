@@ -12,31 +12,31 @@ public class SampleDataLoader {
     public static final String CUSTOMER_LOGIN = "customer@shop.ir";
     public static final String CUSTOMER_PASSWORD = "Customer1234";
 
-    private final UserService userService;
-    private final AuthService authService;
+    private final AccountRegistration registration;
+    private final Authenticator authenticator;
     private final AddressService addressService;
     private final CategoryService categoryService;
-    private final ProductService productService;
+    private final ProductAdministration productAdmin;
     private int imageCounter;
 
-    public SampleDataLoader(UserService userService, AuthService authService, AddressService addressService,
-                            CategoryService categoryService, ProductService productService) {
-        this.userService = userService;
-        this.authService = authService;
+    public SampleDataLoader(AccountRegistration registration, Authenticator authenticator, AddressService addressService,
+                            CategoryService categoryService, ProductAdministration productAdmin) {
+        this.registration = registration;
+        this.authenticator = authenticator;
         this.addressService = addressService;
         this.categoryService = categoryService;
-        this.productService = productService;
+        this.productAdmin = productAdmin;
     }
 
     public void load() {
-        userService.registerManager(MANAGER_LOGIN, MANAGER_PASSWORD, "مدیر فروشگاه");
-        userService.registerCustomer(CUSTOMER_LOGIN, CUSTOMER_PASSWORD);
+        registration.registerManager(MANAGER_LOGIN, MANAGER_PASSWORD, "مدیر فروشگاه");
+        registration.registerCustomer(CUSTOMER_LOGIN, CUSTOMER_PASSWORD);
         loadCatalog();
         loadCustomerAddress();
     }
 
     private void loadCatalog() {
-        UserSession manager = authService.login(MANAGER_LOGIN, MANAGER_PASSWORD);
+        UserSession manager = authenticator.login(MANAGER_LOGIN, MANAGER_PASSWORD);
         Category laptops = categoryService.createCategory(manager, "لپ‌تاپ");
         Category phones = categoryService.createCategory(manager, "موبایل");
         Category accessories = categoryService.createCategory(manager, "لوازم جانبی");
@@ -53,12 +53,12 @@ public class SampleDataLoader {
         addProduct(manager, "کیبورد لاجیتک K380", "کیبورد بلوتوثی", "لاجیتک", 1_800_000, 12, accessories);
         addDiscontinuedProduct(manager, accessories);
 
-        authService.logout(manager);
+        authenticator.logout(manager);
     }
 
     private void addProduct(UserSession manager, String name, String description, String brand,
                             long price, int stock, Category category) {
-        productService.createProduct(manager,
+        productAdmin.createProduct(manager,
                 new ProductInput(name, description, brand, price, stock, category.getId(),
                         List.of("images/product-" + (++imageCounter) + ".jpg")));
     }
@@ -66,17 +66,17 @@ public class SampleDataLoader {
     /** One product that is no longer sold, to show that inactive products stay out of every customer list. */
     private void addDiscontinuedProduct(UserSession manager, Category category) {
         String name = "ماوس قدیمی لاجیتک M90";
-        productService.createProduct(manager,
+        productAdmin.createProduct(manager,
                 new ProductInput(name, "مدل متوقف‌شده", "لاجیتک", 450_000, 3, category.getId(), List.of()));
-        productService.listAllProducts(manager).stream()
+        productAdmin.listAllProducts(manager).stream()
                 .filter(product -> product.getName().equals(name))
-                .forEach(product -> productService.deactivateProduct(manager, product.getId()));
+                .forEach(product -> productAdmin.deactivateProduct(manager, product.getId()));
     }
 
     private void loadCustomerAddress() {
-        UserSession customer = authService.login(CUSTOMER_LOGIN, CUSTOMER_PASSWORD);
+        UserSession customer = authenticator.login(CUSTOMER_LOGIN, CUSTOMER_PASSWORD);
         addressService.addAddress(customer, new AddressInput("مشتری نمونه", "09121234567", "ایران", "تهران",
                 "خیابان ولیعصر، پلاک ۱۰", "1234567890", "خانه"));
-        authService.logout(customer);
+        authenticator.logout(customer);
     }
 }

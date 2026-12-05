@@ -32,39 +32,39 @@ class AccountRulesTest {
 
     @Test
     void registrationCreatesAccountAndStoresOnlyAHash() {
-        User ali = shop.users.registerCustomer("ali@example.com", "Secret123");
+        User ali = shop.registration.registerCustomer("ali@example.com", "Secret123");
 
-        assertTrue(shop.users.findByIdentifier("ali@example.com").isPresent());
+        assertTrue(shop.accounts.findByIdentifier("ali@example.com").isPresent());
         assertFalse(ali.getPasswordHash().contains("Secret123"));
         assertTrue(shop.hasher.matches("Secret123", ali.getPasswordHash()));
     }
 
     @Test
     void registrationRejectsMalformedOrMissingData() {
-        assertThrows(ValidationException.class, () -> shop.users.registerCustomer("ali@@x", "Secret123"));
-        assertThrows(ValidationException.class, () -> shop.users.registerCustomer("", "Secret123"));
-        assertThrows(ValidationException.class, () -> shop.users.registerCustomer("n@x.com", ""));
+        assertThrows(ValidationException.class, () -> shop.registration.registerCustomer("ali@@x", "Secret123"));
+        assertThrows(ValidationException.class, () -> shop.registration.registerCustomer("", "Secret123"));
+        assertThrows(ValidationException.class, () -> shop.registration.registerCustomer("n@x.com", ""));
     }
 
     @Test
     void registrationRejectsDuplicateEmailAndPhone() {
-        shop.users.registerCustomer("ali@example.com", "Secret123");
-        shop.users.registerCustomer("09123456780", "Secret123");
+        shop.registration.registerCustomer("ali@example.com", "Secret123");
+        shop.registration.registerCustomer("09123456780", "Secret123");
 
-        assertThrows(ValidationException.class, () -> shop.users.registerCustomer("ALI@example.com", "Secret123"));
-        assertThrows(ValidationException.class, () -> shop.users.registerCustomer("+989123456780", "Secret123"));
+        assertThrows(ValidationException.class, () -> shop.registration.registerCustomer("ALI@example.com", "Secret123"));
+        assertThrows(ValidationException.class, () -> shop.registration.registerCustomer("+989123456780", "Secret123"));
     }
 
     @Test
     void phoneNumbersAreNormalised() {
-        User sara = shop.users.registerCustomer("۰۹۱۲۳۴۵۶۷۸۰", "Secret123");
+        User sara = shop.registration.registerCustomer("۰۹۱۲۳۴۵۶۷۸۰", "Secret123");
 
         assertEquals("09123456780", sara.getPhone().orElseThrow().value());
     }
 
     @Test
     void loginNeedsCorrectNonEmptyCredentials() {
-        shop.users.registerCustomer("ali@example.com", "Secret123");
+        shop.registration.registerCustomer("ali@example.com", "Secret123");
 
         assertThrows(ValidationException.class, () -> shop.auth.login("", ""));
         assertThrows(AccessDeniedException.class, () -> shop.auth.login("ali@example.com", "wrongwrong"));
@@ -83,7 +83,7 @@ class AccountRulesTest {
 
     @Test
     void passwordRecoveryWorksOnceForRegisteredContactsOnly() {
-        shop.users.registerCustomer("ali@example.com", "Secret123");
+        shop.registration.registerCustomer("ali@example.com", "Secret123");
 
         assertThrows(NotFoundException.class, () -> shop.recovery.requestRecovery("nobody@example.com"));
         RecoveryMessage message = shop.recovery.requestRecovery("ali@example.com");
@@ -97,7 +97,7 @@ class AccountRulesTest {
 
     @Test
     void recoveryRejectsAWeakNewPassword() {
-        shop.users.registerCustomer("ali@example.com", "Secret123");
+        shop.registration.registerCustomer("ali@example.com", "Secret123");
         String token = shop.recovery.requestRecovery("ali@example.com").token();
 
         assertThrows(ValidationException.class, () -> shop.recovery.resetPassword(token, "123"));

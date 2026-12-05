@@ -26,21 +26,21 @@ public final class Main {
         ConsoleIO io = new ConsoleIO(System.in, new PrintStream(System.out, true, StandardCharsets.UTF_8));
 
         ShopServices services = ShopServices.inMemory();
-        new SampleDataLoader(services.users(), services.auth(), services.addresses(), services.categories(),
-                services.products()).load();
+        new SampleDataLoader(services.registration(), services.authenticator(), services.addresses(),
+                services.categories(), services.productAdmin()).load();
 
         SessionState state = new SessionState();
         AddressCommands addressCommands = new AddressCommands(io, state, services.addresses());
         OrderCommands orderCommands = new OrderCommands(io, state, services.orders(), services.payments(), services.addresses(), addressCommands);
         ShopCli cli = new ShopCli(io, state,
-                new AuthCommands(io, state, services.users(), services.auth(), services.recovery()),
-                new CatalogCommands(io, state, services.products(), services.categories(), services.carts(), services.reviews()),
+                new AuthCommands(io, state, services.registration(), services.authenticator(), services.recovery()),
+                new CatalogCommands(io, state, services.catalog(), services.categories(), services.carts(), services.reviews()),
                 new CartCommands(io, state, services.carts(), orderCommands),
                 orderCommands,
                 new ProfileCommands(io, state, services.profile(), addressCommands),
-                new ProductManagementCommands(io, state, services.products(), services.categories()),
+                new ProductManagementCommands(io, state, services.productAdmin(), services.categories()),
                 new InventoryCommands(io, state, services.inventory()),
-                new OrderManagementCommands(io, state, services.orders()));
+                new OrderManagementCommands(io, state, services.orderAdmin()));
 
         io.println("فروشگاه اینترنتی — حساب‌های نمونه برای آزمایش:");
         io.println("  مدیر:  " + SampleDataLoader.MANAGER_LOGIN + " / " + SampleDataLoader.MANAGER_PASSWORD);

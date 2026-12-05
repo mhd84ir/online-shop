@@ -6,22 +6,26 @@ import org.example.model.CardInfo;
 import org.example.model.Order;
 import org.example.model.Product;
 import org.example.model.UserSession;
+import org.example.service.AccountLookup;
+import org.example.service.AccountRegistration;
 import org.example.service.AddressInput;
 import org.example.service.AddressService;
-import org.example.service.AuthService;
+import org.example.service.Authenticator;
 import org.example.service.CartService;
 import org.example.service.CategoryService;
-import org.example.service.InventoryService;
+import org.example.service.InventoryManagement;
+import org.example.service.OrderAdministration;
 import org.example.service.OrderService;
 import org.example.service.PasswordHasher;
 import org.example.service.PasswordRecoveryService;
 import org.example.service.PaymentResultHandler;
 import org.example.service.PaymentService;
-import org.example.service.ProductService;
+import org.example.service.Pbkdf2PasswordHasher;
+import org.example.service.ProductAdministration;
+import org.example.service.ProductCatalog;
 import org.example.service.ProfileService;
 import org.example.service.ReviewService;
 import org.example.service.SampleDataLoader;
-import org.example.service.UserService;
 
 /** A freshly wired shop with the sample data loaded, plus shortcuts for the scenarios the tests need. */
 final class ShopFixture {
@@ -32,17 +36,20 @@ final class ShopFixture {
     static final String AMOUNT_MISMATCH_CARD = "6037991100009999";
 
     final ShopServices services;
-    final PasswordHasher hasher = new PasswordHasher();
-    final UserService users;
-    final AuthService auth;
+    final PasswordHasher hasher = new Pbkdf2PasswordHasher();
+    final AccountRegistration registration;
+    final AccountLookup accounts;
+    final Authenticator auth;
     final PasswordRecoveryService recovery;
     final ProfileService profile;
     final AddressService addresses;
     final CategoryService categories;
-    final ProductService products;
-    final InventoryService inventory;
+    final ProductCatalog catalog;
+    final ProductAdministration productAdmin;
+    final InventoryManagement inventory;
     final CartService carts;
     final OrderService orders;
+    final OrderAdministration orderAdmin;
     final PaymentService payments;
     final PaymentResultHandler paymentResults;
     final ReviewService reviews;
@@ -53,20 +60,23 @@ final class ShopFixture {
 
     ShopFixture(ShopServices services) {
         this.services = services;
-        users = services.users();
-        auth = services.auth();
+        registration = services.registration();
+        accounts = services.accounts();
+        auth = services.authenticator();
         recovery = services.recovery();
         profile = services.profile();
         addresses = services.addresses();
         categories = services.categories();
-        products = services.products();
+        catalog = services.catalog();
+        productAdmin = services.productAdmin();
         inventory = services.inventory();
         carts = services.carts();
         orders = services.orders();
+        orderAdmin = services.orderAdmin();
         payments = services.payments();
         paymentResults = services.paymentResults();
         reviews = services.reviews();
-        new SampleDataLoader(users, auth, addresses, categories, products).load();
+        new SampleDataLoader(registration, auth, addresses, categories, productAdmin).load();
     }
 
     UserSession managerSession() {
@@ -81,7 +91,7 @@ final class ShopFixture {
     }
 
     UserSession customer(String identifier) {
-        users.registerCustomer(identifier, CUSTOMER_PASSWORD);
+        registration.registerCustomer(identifier, CUSTOMER_PASSWORD);
         return auth.login(identifier, CUSTOMER_PASSWORD);
     }
 
@@ -90,7 +100,7 @@ final class ShopFixture {
     }
 
     Product productNamed(String fragment) {
-        return products.searchProducts(fragment).get(0);
+        return catalog.searchProducts(fragment).get(0);
     }
 
     Address firstAddress(UserSession session) {
@@ -113,6 +123,6 @@ final class ShopFixture {
     }
 
     List<Product> activeProducts() {
-        return products.listActiveProducts();
+        return catalog.listActiveProducts();
     }
 }
