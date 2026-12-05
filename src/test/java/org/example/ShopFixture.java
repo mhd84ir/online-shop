@@ -15,6 +15,7 @@ import org.example.service.InventoryService;
 import org.example.service.OrderService;
 import org.example.service.PasswordHasher;
 import org.example.service.PasswordRecoveryService;
+import org.example.service.PaymentResultHandler;
 import org.example.service.PaymentService;
 import org.example.service.ProductService;
 import org.example.service.ProfileService;
@@ -30,22 +31,41 @@ final class ShopFixture {
     static final String INSUFFICIENT_BALANCE_CARD = "6037991100000000";
     static final String AMOUNT_MISMATCH_CARD = "6037991100009999";
 
-    final ShopServices services = ShopServices.inMemory();
+    final ShopServices services;
     final PasswordHasher hasher = new PasswordHasher();
-    final UserService users = services.users();
-    final AuthService auth = services.auth();
-    final PasswordRecoveryService recovery = services.recovery();
-    final ProfileService profile = services.profile();
-    final AddressService addresses = services.addresses();
-    final CategoryService categories = services.categories();
-    final ProductService products = services.products();
-    final InventoryService inventory = services.inventory();
-    final CartService carts = services.carts();
-    final OrderService orders = services.orders();
-    final PaymentService payments = services.payments();
-    final ReviewService reviews = services.reviews();
+    final UserService users;
+    final AuthService auth;
+    final PasswordRecoveryService recovery;
+    final ProfileService profile;
+    final AddressService addresses;
+    final CategoryService categories;
+    final ProductService products;
+    final InventoryService inventory;
+    final CartService carts;
+    final OrderService orders;
+    final PaymentService payments;
+    final PaymentResultHandler paymentResults;
+    final ReviewService reviews;
 
     ShopFixture() {
+        this(ShopServices.inMemory());
+    }
+
+    ShopFixture(ShopServices services) {
+        this.services = services;
+        users = services.users();
+        auth = services.auth();
+        recovery = services.recovery();
+        profile = services.profile();
+        addresses = services.addresses();
+        categories = services.categories();
+        products = services.products();
+        inventory = services.inventory();
+        carts = services.carts();
+        orders = services.orders();
+        payments = services.payments();
+        paymentResults = services.paymentResults();
+        reviews = services.reviews();
         new SampleDataLoader(users, auth, addresses, categories, products).load();
     }
 

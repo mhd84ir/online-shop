@@ -1,5 +1,6 @@
 package org.example;
 
+import java.util.List;
 import org.example.repository.memory.InMemoryCartRepository;
 import org.example.repository.memory.InMemoryCategoryRepository;
 import org.example.repository.memory.InMemoryOrderRepository;
@@ -17,11 +18,13 @@ import org.example.service.OrderService;
 import org.example.service.PasswordHasher;
 import org.example.service.PasswordRecoveryService;
 import org.example.service.PaymentGateway;
+import org.example.service.PaymentResultHandler;
 import org.example.service.PaymentService;
 import org.example.service.ProductService;
 import org.example.service.ProfileService;
 import org.example.service.ReviewService;
 import org.example.service.SimulatedPaymentGateway;
+import org.example.service.payment.PaymentCheck;
 import org.example.service.UserService;
 
 /** The wired service objects of the shop. This is the composition root: the only place that knows the implementations. */
@@ -38,10 +41,16 @@ public record ShopServices(
         OrderService orders,
         PaymentGateway gateway,
         PaymentService payments,
+        PaymentResultHandler paymentResults,
         ReviewService reviews) {
 
     /** Builds every service on top of in-memory storage and the simulated payment gateway. */
     public static ShopServices inMemory() {
+        return inMemory(new SimulatedPaymentGateway(), PaymentResultHandler.standardChecks());
+    }
+
+    /** Same wiring with another bank gateway and another set of rules for the gateway's results. */
+    public static ShopServices inMemory(PaymentGateway gateway, List<PaymentCheck> paymentChecks) {
         InMemoryUserRepository userRepository = new InMemoryUserRepository();
         UserService users = new UserService(new PasswordHasher(), userRepository);
         AuthService auth = new AuthService(users, new InMemorySessionRepository());
@@ -55,11 +64,13 @@ public record ShopServices(
         CartService carts = new CartService(auth, products, new InMemoryCartRepository());
         InMemoryOrderRepository orderRepository = new InMemoryOrderRepository();
         OrderService orders = new OrderService(auth, carts, orderRepository);
-        SimulatedPaymentGateway gateway = new SimulatedPaymentGateway();
-        PaymentService payments = new PaymentService(auth, orders, inventory, gateway, new InMemoryPaymentRepository(), orderRepository);
-        gateway.setResultListener(payments);
+        InMemoryPaymentRepository paymentRepository = new InMemoryPaymentRepository();
+        PaymentService payments = new PaymentService(auth, orders, inventory, gateway, paymentRepository, orderRepository);
+        PaymentResultHandler paymentResults = new PaymentResultHandler(paymentRepository, orderRepository, inventory,
+                paymentChecks);
+        gateway.setResultListener(paymentResults);
         ReviewService reviews = new ReviewService(auth, products, orders, productRepository);
         return new ShopServices(users, auth, recovery, profile, addresses, categories, products, inventory,
-                carts, orders, gateway, payments, reviews);
+                carts, orders, gateway, payments, paymentResults, reviews);
     }
 }
