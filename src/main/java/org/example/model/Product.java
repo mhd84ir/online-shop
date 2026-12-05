@@ -4,10 +4,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import org.example.model.exception.BusinessRuleViolationException;
-import org.example.model.exception.ValidationException;
 
-/** A sellable item. It owns its reviews and its stock history. */
+/** A sellable item. It owns its reviews, and a {@link StockLedger} for its stock. */
 public class Product {
 
     private final String id;
@@ -15,49 +13,42 @@ public class Product {
     private String description;
     private String brand;
     private Money price;
-    private int stockQuantity;
+    private final StockLedger stock;
     private Category category;
     private final List<String> imageUrls = new ArrayList<>();
     private boolean active;
     private final LocalDateTime createdAt;
     private int soldCount;
     private final List<Review> reviews = new ArrayList<>();
-    private final List<StockChange> stockHistory = new ArrayList<>();
 
     public Product(String name, String description, String brand, Money price, int stockQuantity,
                    Category category, List<String> imageUrls) {
         this.id = IdGenerator.newId();
         this.createdAt = LocalDateTime.now();
         this.active = true;
-        apply(name, description, brand, price, stockQuantity, category, imageUrls);
+        apply(name, description, brand, price, category, imageUrls);
+        this.stock = new StockLedger(id, stockQuantity);
     }
 
     /** Replaces the editable details; nothing is changed when any value is invalid. */
     public void update(String name, String description, String brand, Money price, int stockQuantity,
                        Category category, List<String> imageUrls, String editorUserId) {
-        int oldQuantity = this.stockQuantity;
-        apply(name, description, brand, price, stockQuantity, category, imageUrls);
-        if (stockQuantity != oldQuantity) {
-            StockChangeReason reason = stockQuantity > oldQuantity
-                    ? StockChangeReason.MANUAL_INCREASE : StockChangeReason.MANUAL_DECREASE;
-            stockHistory.add(new StockChange(id, oldQuantity, stockQuantity, reason, editorUserId));
-        }
+        StockLedger.requireNonNegative(stockQuantity);
+        apply(name, description, brand, price, category, imageUrls);
+        stock.adjustTo(stockQuantity, editorUserId);
     }
 
     public void increaseStock(int amount, String changedByUserId) {
-        requirePositiveAmount(amount);
-        changeStock(amount, StockChangeReason.MANUAL_INCREASE, changedByUserId);
+        stock.increase(amount, changedByUserId);
     }
 
     public void decreaseStock(int amount, String changedByUserId) {
-        requirePositiveAmount(amount);
-        changeStock(-amount, StockChangeReason.MANUAL_DECREASE, changedByUserId);
+        stock.decrease(amount, changedByUserId);
     }
 
     /** Called when an order containing this product is paid: stock goes down and popularity goes up. */
     public void sell(int quantity, String buyerUserId) {
-        requirePositiveAmount(quantity);
-        changeStock(-quantity, StockChangeReason.ORDER_PAID, buyerUserId);
+        stock.sell(quantity, buyerUserId);
         soldCount += quantity;
     }
 
@@ -70,11 +61,11 @@ public class Product {
     }
 
     public boolean isAvailable() {
-        return active && stockQuantity > 0;
+        return active && !stock.isEmpty();
     }
 
     public boolean canBePurchased(int quantity) {
-        return active && quantity >= 1 && stockQuantity >= quantity;
+        return active && stock.covers(quantity);
     }
 
     public void addReview(Review review) {
@@ -86,38 +77,19 @@ public class Product {
         return reviews.stream().mapToInt(review -> review.getRating().value()).average().orElse(0);
     }
 
-    private void changeStock(int delta, StockChangeReason reason, String changedByUserId) {
-        int newQuantity = stockQuantity + delta;
-        if (newQuantity < 0) {
-            throw new BusinessRuleViolationException("موجودی نمی‌تواند کمتر از صفر شود.");
-        }
-        stockHistory.add(new StockChange(id, stockQuantity, newQuantity, reason, changedByUserId));
-        stockQuantity = newQuantity;
-    }
-
     private void apply(String newName, String newDescription, String newBrand, Money newPrice,
-                       int newStockQuantity, Category newCategory, List<String> newImageUrls) {
+                       Category newCategory, List<String> newImageUrls) {
         String checkedName = Validation.requireText(newName, "نام محصول نباید خالی باشد.");
         Money checkedPrice = Validation.requireNonNull(newPrice, "قیمت محصول باید وارد شود.");
-        if (newStockQuantity < 0) {
-            throw new ValidationException("موجودی نباید منفی باشد.");
-        }
         Category checkedCategory = Validation.requireNonNull(newCategory, "هر محصول باید دسته‌بندی داشته باشد.");
         this.name = checkedName;
         this.description = newDescription == null ? "" : newDescription.trim();
         this.brand = newBrand == null ? "" : newBrand.trim();
         this.price = checkedPrice;
-        this.stockQuantity = newStockQuantity;
         this.category = checkedCategory;
         this.imageUrls.clear();
         if (newImageUrls != null) {
             this.imageUrls.addAll(newImageUrls);
-        }
-    }
-
-    private static void requirePositiveAmount(int amount) {
-        if (amount <= 0) {
-            throw new ValidationException("مقدار تغییر باید بیشتر از صفر باشد.");
         }
     }
 
@@ -142,7 +114,7 @@ public class Product {
     }
 
     public int getStockQuantity() {
-        return stockQuantity;
+        return stock.quantity();
     }
 
     public Category getCategory() {
@@ -170,6 +142,6 @@ public class Product {
     }
 
     public List<StockChange> getStockHistory() {
-        return Collections.unmodifiableList(stockHistory);
+        return stock.history();
     }
 }
