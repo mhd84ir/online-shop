@@ -1,0 +1,24 @@
+\subsection{اصل جداسازی واسط‌ها (\en{ISP})}
+
+مصرف‌کننده نباید به عملیاتی وابسته باشد که به آن نیاز ندارد. در فاز اول هر سرویس برای یک کار کوچک به کل سرویس دیگر وابسته بود و با هر تغییر آن سرویس در معرض تغییر بود. اکنون هر مصرف‌کننده واسطی کوچک می‌بیند:
+
+\begin{captbl}{نیاز هر مصرف‌کننده، پیش و پس از تغییر}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedleft\arraybackslash}p{4.4cm} >{\raggedleft\arraybackslash}p{3.2cm} X@{}}
+\toprule
+\rowcolor{cNavy!10}\textbf{نیاز} & \textbf{فاز ۱} & \textbf{فاز ۲}\\
+\midrule
+هر سرویس: نقش نشست را بسنجد & \code{AuthService} & \code{AccessGuard} (سه عملیات)\\
+نظرها: آیا مشتری خریده است؟ & \code{OrderService} & \code{PurchaseHistory} (یک عملیات)\\
+پرداخت: موجودی کافی است؟ کم شود؟ & \code{InventoryService} & \code{StockKeeper} (دو عملیات)\\
+سفارش: سبد مشتری را بگیرد و خالی کند & \code{CartService} & \code{CartProvider} (دو عملیات)\\
+سبد و موجودی: محصول را پیدا کند & \code{ProductService} & \code{ProductLookup} (یک عملیات)\\
+ثبت‌نام، ورود، نمایه & \code{UserService} & \code{AccountRegistration}، \code{AccountLookup}، \code{AccountMaintenance}\\
+درگاه پرداخت (سه عملیات) & \code{PaymentGateway} & \code{TransactionOpener}، \code{CardSubmitter}، \code{PaymentResultPublisher}\\
+\bottomrule
+\end{tabularx}
+\end{captbl}
+
+نمونه‌ی مشخص: \code{ReviewService} فقط می‌خواهد بداند مشتری محصولی را خریده است. در فاز اول برای این یک پرسش، کل \code{OrderService} را می‌شناخت؛ اکنون \code{PurchaseHistory} را می‌شناسد که یک عملیات دارد، و هر تغییر در بقیه‌ی کارهای سفارش به آن نمی‌رسد. درگاه هم به همین ترتیب شکسته شد: سرویس پرداخت فقط \code{CardPaymentGateway} (باز کردن تراکنش و گرفتن کارت) را می‌بیند و ثبت شنونده‌ی نتیجه تنها برای ریشه‌ی ترکیب لازم است.
+
+نتیجه‌ی همه‌ی این جداسازی‌ها \factRoleInterfaces\ واسط در بسته‌ی \code{service} است. شکل‌های بخش~\ref{sec:class} نشان می‌دهند هر پیاده‌سازی کدام واسط‌ها را فراهم می‌کند و کدام را می‌خواهد.

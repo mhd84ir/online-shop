@@ -1,0 +1,16 @@
+% Legend of the class diagrams: box colours and relationship symbols.
+\begin{tikzpicture}[>=Stealth,font=\sffamily\fontsize{6.4}{7.6}\selectfont]
+\tikzset{lg/.style={draw=cNavy,thick,rectangle split,rectangle split parts=2,rectangle split part fill={#1,white},
+    rectangle split part align={center,left},align=left,inner xsep=4pt,inner ysep=2pt,minimum width=2.6cm}}
+\node[lg=cISP!16] at (0,0) {\lr{\sffamily\scriptsize$\ll$interface$\gg$}\\\lr{\sffamily\textbf{Interface}}\nodepart{two}\lr{\sffamily + operation() : T}};
+\node[lg=cOCP!18] at (3.3,0) {\lr{\sffamily\textit{\textbf{AbstractClass}}}\nodepart{two}\lr{\sffamily\# hook() : T}};
+\node[lg=cSRP!10] at (6.6,0) {\lr{\sffamily\textbf{Class}}\nodepart{two}\lr{\sffamily - field : T}};
+\node[lg=cGood!13] at (9.9,0) {\lr{\sffamily\scriptsize$\ll$record$\gg$}\\\lr{\sffamily\textbf{ValueType}}\nodepart{two}\lr{\sffamily - component : T}};
+\node[lg=cLSP!14] at (13.2,0) {\lr{\sffamily\scriptsize$\ll$enumeration$\gg$}\\\lr{\sffamily\textbf{Enum}}\nodepart{two}\lr{\sffamily CONSTANT}};
+\def\ly{-2.3}
+\draw[navl] (0,\ly) -- ++(1.6,0); \node[anchor=north,align=center] at (0.8,\ly-0.12) {\lr{\sffamily association}\\\lr{\sffamily (a field)}};
+\draw[compl] (3.0,\ly) -- ++(1.6,0); \node[anchor=north,align=center] at (3.8,\ly-0.12) {\lr{\sffamily composition}\\\lr{\sffamily (owns the part)}};
+\draw[genl] (6.0,\ly) -- ++(1.6,0); \node[anchor=north,align=center] at (6.8,\ly-0.12) {\lr{\sffamily generalization}\\\lr{\sffamily (extends)}};
+\draw[reall] (9.0,\ly) -- ++(1.6,0); \node[anchor=north,align=center] at (9.8,\ly-0.12) {\lr{\sffamily realization}\\\lr{\sffamily (implements)}};
+\draw[depl] (12.0,\ly) -- ++(1.6,0); \node[anchor=north,align=center] at (12.8,\ly-0.12) {\lr{\sffamily dependency}\\\lr{\sffamily (uses)}};
+\end{tikzpicture}

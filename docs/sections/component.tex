@@ -1,0 +1,43 @@
+\section{نمودار مؤلفه}\label{sec:component}
+
+نمودار مؤلفه برنامه را به اجزای بزرگ و واسط‌هایی که با آن‌ها به هم وصل‌اند تقسیم می‌کند. هر مؤلفه با یک یا چند بسته‌ی جاوا متناظر است و شمار نوع‌های هر مؤلفه از روی کد شمرده شده است.
+
+\umlland{component}{مؤلفه‌های برنامه و واسط‌های آن‌ها}
+
+\begin{captbl}{مؤلفه‌ها، بسته‌ها و واسطی که فراهم می‌کنند یا می‌خواهند}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedleft\arraybackslash}p{2.7cm} >{\raggedleft\arraybackslash}p{3.8cm} X@{}}
+\toprule
+\rowcolor{cNavy!10}\textbf{مؤلفه} & \textbf{بسته‌ها} & \textbf{فراهم می‌کند / می‌خواهد}\\
+\midrule
+\en{Console UI} & \code{cli}, \code{cli.menu} & می‌خواهد: واسط‌های سرویس (\en{Service API})\\
+\en{Business Services} & \code{service}, \code{service.impl} & فراهم می‌کند: \en{Service API} و \code{StockKeeper}؛ می‌خواهد: \code{Repository<T>}، \code{CardPaymentGateway}\\
+\en{Payment Gateway} & کلاس‌های درگاه در \code{service} & فراهم می‌کند: \code{CardPaymentGateway}؛ می‌خواهد: \code{PaymentResultListener}\\
+\en{Payment Verification} & \code{PaymentResultHandler}، \code{service.payment} & فراهم می‌کند: \code{PaymentResultListener}؛ می‌خواهد: \code{Repository<T>}، \code{StockKeeper}\\
+\en{Repositories} & \code{repository}, \code{repository.memory} & فراهم می‌کند: \code{Repository<T>}\\
+\en{Domain Model} & \code{model}, \code{model.filter}, \code{model.exception} & به مؤلفه‌ی دیگری وابسته نیست\\
+\en{Composition Root} & \code{org.example} & همه را می‌سازد و وصل می‌کند\\
+\bottomrule
+\end{tabularx}
+\end{captbl}
+
+چند نکته درباره‌ی این نمودار:
+
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{وابستگی‌ها یک‌طرفه‌اند.} مؤلفه‌ی دامنه به هیچ‌چیز وابسته نیست؛ ذخیره‌سازی فقط دامنه را می‌شناسد؛ سرویس‌ها واسط ذخیره‌سازی و دامنه را؛ و کنسول فقط واسط‌های سرویس و دامنه را. هیچ مؤلفه‌ای مؤلفه‌ی بالاتر از خود را نمی‌شناسد.
+\item \textbf{درگاه و بررسی نتیجه به‌صورت دوری به هم نمی‌چسبند.} سرویس پرداخت از درگاه استفاده می‌کند و درگاه باید نتیجه را برگرداند. اگر درگاه کلاس بررسی نتیجه را می‌شناخت، بین دو مؤلفه وابستگی دوطرفه می‌شد. درگاه فقط واسط \code{PaymentResultListener} را می‌شناسد و کلاس \code{PaymentResultHandler} آن را پیاده می‌کند.
+\item \textbf{ریشه‌ی ترکیب تنها مؤلفه‌ای است که همه را می‌بیند.} خط‌چین «ساخت و اتصال» از ریشه‌ی ترکیب به کل زیرسامانه می‌رود: اینجا تصمیم گرفته می‌شود کدام پیاده‌سازی برای هر واسط به کار رود.
+\end{itemize}
+
+\section{نمودار استقرار}\label{sec:deployment}
+
+برنامه یک فرایند جاوا روی یک رایانه است؛ شبکه، پایگاه داده یا سرور جداگانه‌ای وجود ندارد. درگاه پرداخت هم شبیه‌سازی‌شده است و درون همان فرایند اجرا می‌شود.
+
+\umlfig{deployment}{استقرار: ساخت با \en{Maven} و اجرا روی ماشین مجازی جاوا}
+
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{رایانه‌ی کاربر} (\en{device}): هر سیستم‌عاملی که \en{JDK} یا \en{JRE} نسخه‌ی ۱۷ به بالا داشته باشد. اندازه‌ی نسخه‌ی هدف در \code{pom.xml} با \code{maven.compiler.release} برابر ۱۷ تعیین شده است.
+\item \textbf{ابزار ساخت}: \code{mvn test} هر \factTestsNow\ آزمون را اجرا می‌کند و \code{mvn package} فایل \code{online-shop-1.0-SNAPSHOT.jar} را می‌سازد. این فایل \code{Main-Class} خود را برابر \code{org.example.Main} دارد، پس با \code{java -jar} اجرا می‌شود.
+\item \textbf{ماشین مجازی جاوا}: فایل \en{jar} همه‌ی مؤلفه‌ها و فایل برچسب‌ها (\code{labels.properties}) را دارد. حالت برنامه در حافظه‌ی همین فرایند است (\code{Map}های \code{InMemoryRepository}) و با پایان یافتن فرایند از بین می‌رود.
+\item \textbf{ترمینال}: تنها مسیر ارتباطی با کاربر است. برنامه از ورودی استاندارد می‌خواند و روی خروجی استاندارد می‌نویسد؛ خروجی با \en{UTF-8} فارسی است.
+\end{itemize}
