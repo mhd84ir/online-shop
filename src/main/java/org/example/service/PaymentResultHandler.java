@@ -23,14 +23,14 @@ public class PaymentResultHandler implements PaymentResultListener {
 
     private final PaymentRepository payments;
     private final OrderRepository orders;
-    private final InventoryService inventoryService;
+    private final StockKeeper stockKeeper;
     private final List<PaymentCheck> checks;
 
     public PaymentResultHandler(PaymentRepository payments, OrderRepository orders,
-                                InventoryService inventoryService, List<PaymentCheck> checks) {
+                                StockKeeper stockKeeper, List<PaymentCheck> checks) {
         this.payments = payments;
         this.orders = orders;
-        this.inventoryService = inventoryService;
+        this.stockKeeper = stockKeeper;
         this.checks = List.copyOf(checks);
     }
 
@@ -53,7 +53,7 @@ public class PaymentResultHandler implements PaymentResultListener {
             }
         }
         try {
-            inventoryService.deductStockForPaidOrder(order);
+            stockKeeper.deductStockForPaidOrder(order);
         } catch (BusinessRuleViolationException e) {
             fail(payment, e.getMessage());
             return;

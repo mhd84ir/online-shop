@@ -43,7 +43,7 @@ class CartRulesTest {
 
     @Test
     void unavailableProductsAndExcessQuantitiesAreRejected() {
-        Product outOfStock = shop.products.listAllProducts(shop.managerSession()).stream()
+        Product outOfStock = shop.productAdmin.listAllProducts(shop.managerSession()).stream()
                 .filter(p -> p.getStockQuantity() == 0).findFirst().orElseThrow();
         shop.carts.addToCart(ali, vivobook.getId(), 3);
 

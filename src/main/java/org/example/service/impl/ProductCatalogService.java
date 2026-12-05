@@ -1,0 +1,80 @@
+package org.example.service.impl;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.example.model.Product;
+import org.example.model.ProductFilter;
+import org.example.model.ProductSortOption;
+import org.example.model.exception.NotFoundException;
+import org.example.model.exception.ValidationException;
+import org.example.repository.ProductRepository;
+import org.example.service.CategoryLookup;
+import org.example.service.ProductCatalog;
+import org.example.service.ProductLookup;
+
+/** Browsing, searching and filtering of the catalog. */
+public class ProductCatalogService implements ProductCatalog, ProductLookup {
+
+    public static final int MAX_SEARCH_TERM_LENGTH = 100;
+
+    private final CategoryLookup categories;
+    private final ProductRepository products;
+
+    public ProductCatalogService(CategoryLookup categories, ProductRepository products) {
+        this.categories = categories;
+        this.products = products;
+    }
+
+    @Override
+    public List<Product> listActiveProducts() {
+        return products.findAll().stream().filter(Product::isActive).toList();
+    }
+
+    @Override
+    public Product getProductDetails(String productId) {
+        return getById(productId);
+    }
+
+    @Override
+    public List<Product> listProductsOfCategory(String categoryId) {
+        categories.getById(categoryId);
+        return listActiveProducts().stream()
+                .filter(product -> product.getCategory().getId().equals(categoryId))
+                .toList();
+    }
+
+    @Override
+    public List<Product> searchProducts(String term) {
+        if (term == null || term.isBlank()) {
+            throw new ValidationException("عبارت جست‌وجو نباید خالی باشد.");
+        }
+        if (term.length() > MAX_SEARCH_TERM_LENGTH) {
+            throw new ValidationException(
+                    "عبارت جست‌وجو نباید بیشتر از " + MAX_SEARCH_TERM_LENGTH + " کاراکتر باشد.");
+        }
+        return listActiveProducts().stream().filter(product -> product.matchesSearchTerm(term)).toList();
+    }
+
+    @Override
+    public List<Product> filterProducts(ProductFilter filter) {
+        if (filter.categoryId() != null) {
+            categories.getById(filter.categoryId());
+        }
+        return listActiveProducts().stream().filter(filter::matches).toList();
+    }
+
+    @Override
+    public List<Product> sortProducts(List<Product> toSort, ProductSortOption option) {
+        if (option == null) {
+            throw new ValidationException("گزینه‌ی مرتب‌سازی نامعتبر است.");
+        }
+        List<Product> sorted = new ArrayList<>(toSort);
+        sorted.sort(option.comparator());
+        return sorted;
+    }
+
+    @Override
+    public Product getById(String productId) {
+        return products.findById(productId).orElseThrow(() -> new NotFoundException("محصول مورد نظر وجود ندارد."));
+    }
+}
