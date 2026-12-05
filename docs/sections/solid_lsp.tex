@@ -1,0 +1,35 @@
+\subsection{اصل جانشینی لیسکاو (\en{LSP})}
+
+هر زیرنوع باید جای نوع پایه‌ی خود بنشیند و برنامه را خراب نکند. در فاز اول تنها یک درگاه پرداخت داشتیم (\code{SimulatedPaymentGateway}) و قراردادی که هر درگاه باید رعایت کند در هیچ‌جا نوشته نشده بود؛ تا زمانی که درگاه دومی نباشد، نقض جانشینی دیده نمی‌شود، ولی همین پنهان بودن قرارداد خطر آن است. دو کار کردیم: قرارداد را صریح کردیم و برای اینکه واقعاً جانشینی شدنی بودنش دیده شود، درگاه دومی نوشتیم.
+
+\subsubsection{قرارداد درگاه پرداخت}
+
+هر پیاده‌سازی \code{PaymentGateway} باید پنج قاعده را رعایت کند، که \code{PaymentGatewayContractTest} آن‌ها را به‌صورت آزمون نوشته است:
+
+\begin{enumerate}[leftmargin=1.6em]
+\item هر تراکنش شناسه‌ی یکتای خودش را می‌گیرد.
+\item با گرفتن کارت، دقیقاً یک نتیجه برای همان تراکنش به شنونده می‌رسد.
+\item تراکنش ناشناخته رد می‌شود و به کسی خبر داده نمی‌شود.
+\item هر تراکنش را فقط یک‌بار می‌توان فرستاد.
+\item شنونده‌ی تازه جای شنونده‌ی قبلی را می‌گیرد.
+\end{enumerate}
+
+\subsubsection{کلاس پایه و درگاه دوم}
+
+به‌جای اینکه هر درگاه این پروتکل را دوباره بنویسد، \code{AbstractPaymentGateway} آن را یک‌بار پیاده می‌کند (گرفتن شناسه، نگه‌داری مبلغ هر تراکنش باز، یک‌بار فرستادن، خبر دادن به شنونده) و فقط یک عملیات را به زیرکلاس می‌سپارد: تصمیم بانک برای یک کارت و یک مبلغ.
+
+\begin{minipage}{\linewidth}\begin{LTR}
+\begin{lstlisting}[style=jv]
+protected abstract GatewayResult decide(String transactionId, Money amount, CardInfo card);
+\end{lstlisting}
+\end{LTR}\end{minipage}
+
+زیرکلاس فقط همین یک عملیات را می‌نویسد و وضعیت پروتکل (تراکنش‌های باز و شنونده) در کلاس پایه خصوصی است. دو درگاه این کار را می‌کنند: \code{SimulatedPaymentGateway} که شماره‌ی کارت تصمیم می‌گیرد، و \code{InstantApprovalGateway} که همه‌ی پرداخت‌ها را می‌پذیرد. آزمون قرارداد یک کلاس انتزاعی است که دو زیرکلاس (\code{SimulatedPaymentGatewayContractTest} و \code{InstantApprovalGatewayContractTest}) فقط درگاه را می‌سازند و بقیه را از آن به ارث می‌برند؛ پس هر قاعده برای هر دو درگاه اجرا می‌شود. هر درگاه تازه با یک زیرکلاس چندخطی از همین آزمون در همان آزمون قرار می‌گیرد.
+
+\subsubsection{جاهای دیگر}
+
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{ذخیره‌سازی.} \code{InMemoryUserRepository} و همتایانش فقط \code{InMemoryRepository<T>} را با یک تابع استخراج شناسه می‌سازند و رفتاری نمی‌افزایند؛ هر کجا \code{Repository<User>} لازم باشد، می‌توان آن را داد.
+\item \textbf{ترتیب‌ها و شرط‌ها.} \code{StandardProductOrdering} (یک \code{enum}) و هر \code{ProductOrdering} دلخواه یک عملیات دارند و کاتالوگ فرقی میانشان نمی‌گذارد؛ هر \code{ProductCriterion} فقط پاسخ درست یا نادرست می‌دهد و محصول را تغییر نمی‌دهد.
+\item \textbf{خطاها.} همه‌ی خطاهای دامنه از \code{DomainException} ارث می‌برند و \code{ConsoleIO.attempt}، که \code{Menu} هر عمل را با آن اجرا می‌کند، با گرفتن همان نوع پایه هر خطای دامنه‌ای را به شکل پیام نشان می‌دهد و منو ادامه می‌یابد (\code{MenuTest}).
+\end{itemize}
